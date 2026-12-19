@@ -24,6 +24,15 @@
   const status = byId('scheduleStatus'), range = byId('scheduleRange'), list = byId('scheduleList');
   const next = byId('scheduleNext'), update = byId('scheduleUpdated'), tabs = root.querySelectorAll('[data-schedule-week]');
   let data = null, week = 0, request = 0;
+  const preview = new URLSearchParams(location.search).get('schedulePreview') === '1';
+  function demo(now) {
+    const monday=thisMonday(now);
+    return {updated:now, events:[0,1].flatMap(w=>[
+      {kind:'joint',start:monday+(w*7+5)*DAY+14.5*3600000,end:monday+(w*7+5)*DAY+15.5*3600000,allDay:false,status:'confirmed'},
+      {kind:'joint',start:monday+(w*7+6)*DAY+9.5*3600000,end:monday+(w*7+6)*DAY+10.5*3600000,allDay:false,status:'confirmed'}
+    ])};
+  }
+  if(preview)byId('scheduleTitle').textContent='奉仕の予定（見本）';
   function normalize(raw, now) {
     if (!raw || !isTime(raw.updatedAt) || !isDay(raw.coverageStart) || !isDay(raw.coverageEnd) ||
         !Array.isArray(raw.events) || raw.events.length > 500) throw Error('invalid');
@@ -64,9 +73,9 @@
     }
     return li;
   }
-  function unavailable() {
+  function unavailable(message) {
     data=null; next.replaceChildren(); next.hidden=true; list.replaceChildren(); update.textContent='';
-    range.textContent=''; status.textContent='予定を確認できません。配布予定表と最新の連絡をご確認ください。';
+    range.textContent=''; status.textContent=message || '予定を確認できません。配布予定表と最新の連絡をご確認ください。';
     tabs.forEach(b=>b.disabled=true);
   }
   function render() {
@@ -87,15 +96,18 @@
       const title=document.createElement('span');title.className='schedule-next-label';title.textContent='次の予定';
       next.append(title,item(nearest,now,true));
     }
-    update.textContent='更新：'+fmtDay(data.updated)+' '+fmtTime(data.updated);
+    update.textContent=preview?'見本の日時です。実際の予定ではありません。':'更新：'+fmtDay(data.updated)+' '+fmtTime(data.updated);
   }
   async function refresh(){
+    if(preview){data=demo(Date.now());render();return;}
     const seq=++request;
     const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),6000);
     try{
       const response=await fetch('./schedule.json',{cache:'no-store',signal:ctrl.signal});
       if(!response.ok)throw Error('fetch');
-      const normalized=normalize(await response.json(),Date.now());
+      const payload=await response.json();
+      if(payload.enabled===false){if(seq===request)unavailable('予定の掲載を準備しています。現在は配布予定表をご確認ください。');return;}
+      const normalized=normalize(payload,Date.now());
       if(seq!==request)return;data=normalized;render();
     }catch{if(seq===request)unavailable();}
     finally{clearTimeout(timer);}
