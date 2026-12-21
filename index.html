@@ -113,12 +113,6 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 .toolbar button#btnDnc.active{background:#b23b3b;color:#fff;}
 
 /* Service plan */
-.service-next{border:1px solid #ded5eb;border-radius:18px;background:#fff;padding:16px 18px;margin:0 0 16px;box-shadow:0 2px 7px #5144820a;color:#39334e}
-.service-next h2{font-size:15px;color:#514482;margin:0 0 8px}
-.service-next .schedule-date{font-size:22px;display:block;margin:2px 0 5px}
-.service-next strong{display:block;font-size:18px;margin:4px 0}
-.service-next p{font-size:14px;margin:5px 0;line-height:1.6}
-.service-next .plan-link{margin-top:9px}
 .plan-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .plan-tabs button{font-size:14px;padding:8px 3px}
 .plan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0}
@@ -236,7 +230,14 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 #homeMenuRecords .home-settings{margin:12px 0 0}
 .home-timer-badge{display:none;font-size:12px;line-height:1.4;padding:3px 7px;margin-left:8px;border-radius:10px;background:#dff1e6;color:#245543;vertical-align:middle;white-space:nowrap}
 #homeMenuRecords:has(#homeServiceToggle.running) .home-timer-badge{display:inline-block}
-.home-content>.kikyo-welcome{margin-top:12px}
+/* Compact welcome banner above the home menu. */
+.home-content>.kikyo-welcome{margin:0 0 14px;min-height:0;height:auto;display:flex;flex-direction:row;gap:16px;align-items:center;padding:14px 20px;border-radius:18px}
+.home-content>.kikyo-welcome h1{font-size:23px;margin:0 0 6px;line-height:1.35}
+.home-content>.kikyo-welcome .home-scripture p{font-size:14px;line-height:1.65}
+.home-content>.kikyo-welcome cite{font-size:12px;margin-top:4px}
+.home-content>.kikyo-welcome svg{flex:0 0 126px;width:126px;height:auto;margin:0;align-self:center}
+@media(max-width:600px){.home-content>.kikyo-welcome{gap:8px;padding:12px 13px;margin-bottom:12px}.home-content>.kikyo-welcome h1{font-size:20px;margin-bottom:5px}.home-content>.kikyo-welcome .home-scripture p{font-size:13px;line-height:1.6}.home-content>.kikyo-welcome svg{flex:0 0 82px;width:82px}.home-content>.kikyo-welcome cite{font-size:11px;margin-top:4px}}
+@media(max-width:350px){.home-content>.kikyo-welcome svg{flex-basis:62px;width:62px}}
 .overview-view header .no{white-space:nowrap}
 .overview-view header .name{white-space:normal;line-height:1.25}
 @media(max-width:600px){
@@ -267,9 +268,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <div id="map"></div>
 <main id="personalHome" hidden>
 <div class="home-content">
-<section id="nextServiceCard" class="service-next" aria-label="次の会衆の伝道">
-  <h2>次の会衆の伝道</h2><div id="nextServiceBody" role="status">予定を確認しています。</div>
-</section>
+<div class="kikyo-welcome"><div class="home-hero-copy"><h1>伝道を楽しもう</h1><blockquote class="home-scripture"><p>そして毎日，…家から家へと行って教え，キリストであるイエスについての良い知らせを広め続けて，やめなかった。</p><cite>使徒 5:42</cite></blockquote></div><svg viewBox="0 0 340 300" aria-hidden="true"><circle cx="209" cy="119" r="90" fill="#e5dcf5"/><circle cx="256" cy="60" r="24" fill="#f8d977"/><path d="M0 244 Q105 165 340 205V300H0" fill="#dce5d3"/><path d="M0 282 Q161 212 340 257V300H0" fill="#c8d9bd"/><path d="M115 300 Q260 245 197 210 Q168 193 209 172" fill="none" stroke="#fff9e5" stroke-width="31"/><path d="M71 217V120M270 213V150" stroke="#81965c" stroke-width="8"/><ellipse cx="70" cy="111" rx="38" ry="51" fill="#7caa71"/><ellipse cx="274" cy="142" rx="29" ry="39" fill="#91b47b"/><path d="M148 155L186 125L222 155V196H148Z" fill="#fff9e9"/><path d="M138 155L185 116L232 155" fill="none" stroke="#d0a36d" stroke-width="10" stroke-linejoin="round"/><rect x="177" y="166" width="18" height="30" rx="3" fill="#9cba8a"/><rect x="156" y="161" width="12" height="12" rx="2" fill="#ebd48f"/><g transform="translate(112 188)"><ellipse cx="0" cy="62" rx="30" ry="7" fill="#aaa0bf" opacity=".2"/><path d="M-9 45L-16 59M10 45L18 59" stroke="#6c895a" stroke-width="6" stroke-linecap="round"/><ellipse cy="27" rx="21" ry="25" fill="#8eb378"/><path d="M-16 27Q-41 9 -34 34Q-24 42 -16 33M16 27Q35 6 37 23Q35 36 18 34" fill="#789e65"/><g transform="translate(0 -6) scale(1.15)"><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8b78ca" transform="rotate(0)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#9c88d5" transform="rotate(72)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8470c3" transform="rotate(144)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#a591dd" transform="rotate(216)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#7762b5" transform="rotate(288)"/><circle r="17" fill="#c8b9ec"/><circle cx="-6" cy="-1" r="2.2" fill="#423657"/><circle cx="6" cy="-1" r="2.2" fill="#423657"/><ellipse cx="-11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><ellipse cx="11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><path d="M-4 6Q0 11 4 6" fill="none" stroke="#423657" stroke-width="2" stroke-linecap="round"/></g></g><path d="M305 236l4-15 5 15M37 256l4-14 5 14" fill="none" stroke="#6f985a" stroke-width="3"/><g fill="#fffdf0"><circle cx="44" cy="210" r="4"/><circle cx="290" cy="260" r="4"/></g></svg></div>
 <div class="home-menu" aria-label="ホームメニュー">
 <details class="home-section" id="homeMenuMaps">
 <summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
@@ -336,7 +335,6 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </div>
 </details>
 </div>
-<div class="kikyo-welcome"><div class="home-hero-copy"><h1>伝道を楽しもう</h1><blockquote class="home-scripture"><p>そして毎日，…家から家へと行って教え，キリストであるイエスについての良い知らせを広め続けて，やめなかった。</p><cite>使徒 5:42</cite></blockquote></div><svg viewBox="0 0 340 300" aria-hidden="true"><circle cx="209" cy="119" r="90" fill="#e5dcf5"/><circle cx="256" cy="60" r="24" fill="#f8d977"/><path d="M0 244 Q105 165 340 205V300H0" fill="#dce5d3"/><path d="M0 282 Q161 212 340 257V300H0" fill="#c8d9bd"/><path d="M115 300 Q260 245 197 210 Q168 193 209 172" fill="none" stroke="#fff9e5" stroke-width="31"/><path d="M71 217V120M270 213V150" stroke="#81965c" stroke-width="8"/><ellipse cx="70" cy="111" rx="38" ry="51" fill="#7caa71"/><ellipse cx="274" cy="142" rx="29" ry="39" fill="#91b47b"/><path d="M148 155L186 125L222 155V196H148Z" fill="#fff9e9"/><path d="M138 155L185 116L232 155" fill="none" stroke="#d0a36d" stroke-width="10" stroke-linejoin="round"/><rect x="177" y="166" width="18" height="30" rx="3" fill="#9cba8a"/><rect x="156" y="161" width="12" height="12" rx="2" fill="#ebd48f"/><g transform="translate(112 188)"><ellipse cx="0" cy="62" rx="30" ry="7" fill="#aaa0bf" opacity=".2"/><path d="M-9 45L-16 59M10 45L18 59" stroke="#6c895a" stroke-width="6" stroke-linecap="round"/><ellipse cy="27" rx="21" ry="25" fill="#8eb378"/><path d="M-16 27Q-41 9 -34 34Q-24 42 -16 33M16 27Q35 6 37 23Q35 36 18 34" fill="#789e65"/><g transform="translate(0 -6) scale(1.15)"><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8b78ca" transform="rotate(0)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#9c88d5" transform="rotate(72)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8470c3" transform="rotate(144)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#a591dd" transform="rotate(216)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#7762b5" transform="rotate(288)"/><circle r="17" fill="#c8b9ec"/><circle cx="-6" cy="-1" r="2.2" fill="#423657"/><circle cx="6" cy="-1" r="2.2" fill="#423657"/><ellipse cx="-11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><ellipse cx="11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><path d="M-4 6Q0 11 4 6" fill="none" stroke="#423657" stroke-width="2" stroke-linecap="round"/></g></g><path d="M305 236l4-15 5 15M37 256l4-14 5 14" fill="none" stroke="#6f985a" stroke-width="3"/><g fill="#fffdf0"><circle cx="44" cy="210" r="4"/><circle cx="290" cy="260" r="4"/></g></svg></div>
 <details class="records-details kikyo-links"><summary>会衆サイト</summary><a id="congregationSite" class="congregation-site" href="https://sites.google.com/view/kikyogaoka/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">桔梗が丘会衆サイト <span aria-hidden="true">↗</span><span class="visually-hidden">（別タブで開きます）</span></a>
 </details>
 </div>
@@ -955,7 +953,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 </details></dialog>
 <script src="personal-cloud.js?v=20261108-backup-menu"></script>
 <script src="service-plan-2027.js?v=20261221-1"></script>
-<script src="service-plan.js?v=20261221-plan2"></script>
+<script src="service-plan.js?v=20261221-compact-home"></script>
 </body>
 </html>
 
