@@ -111,6 +111,42 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 .toolbar button#btnAddApt.active{background:#0e8c8c;color:#fff;}
 .dnc-pin{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #b23b3b;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.4);}
 .toolbar button#btnDnc.active{background:#b23b3b;color:#fff;}
+
+/* Service plan */
+.service-next{border:1px solid #ded5eb;border-radius:18px;background:#fff;padding:16px 18px;margin:0 0 16px;box-shadow:0 2px 7px #5144820a;color:#39334e}
+.service-next h2{font-size:15px;color:#514482;margin:0 0 8px}
+.service-next .schedule-date{font-size:22px;display:block;margin:2px 0 5px}
+.service-next strong{display:block;font-size:18px;margin:4px 0}
+.service-next p{font-size:14px;margin:5px 0;line-height:1.6}
+.service-next .plan-link{margin-top:9px}
+.plan-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan-tabs button{font-size:14px;padding:8px 3px}
+.plan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0}
+.plan-controls label{font-weight:700;color:#514482;font-size:14px}
+.plan-controls select,.plan-controls button{font:inherit;border:1px solid #d5cbe8;border-radius:10px;background:#fff;color:#514482;min-height:44px;padding:5px 10px}
+.plan-list{list-style:none;margin:0;padding:0}
+.plan-list li{padding:12px 10px;border-bottom:1px solid #eee9f5;line-height:1.6;overflow-wrap:anywhere}
+.plan-list li:last-child{border-bottom:0}
+.plan-list .plan-today{background:#eee8f8;border-radius:12px;border:1px solid #d5cbe8}
+.plan-list .plan-holiday{border-left:3px solid #c68a44}
+.plan-list .plan-special{border-left:3px solid #7060aa;background:#faf7ff}
+.plan-date{color:#514482;font-size:17px;font-weight:700}
+.plan-meta{font-size:15px;color:#443d51;margin:3px 0}
+.plan-note{font-size:13px;line-height:1.65;color:#655d72;margin:6px 0}
+.plan-link{display:inline-flex;align-items:center;min-height:40px;padding:7px 10px;margin:5px 6px 0 0;border:1px solid #d5cbe8;background:#f8f5fc;border-radius:10px;color:#514482;font-size:14px;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.plan-badge{display:inline-block;font-size:12px;font-weight:700;margin-left:7px;color:#78501d;background:#fff1dc;border-radius:8px;padding:2px 7px;vertical-align:middle}
+.plan-past{margin:14px 0;color:#685f78}
+.plan-past summary{cursor:pointer;padding:10px 0;font-weight:600}
+.plan-card{border:1px solid #e0d7ed;background:#faf8fd;padding:15px;border-radius:14px;margin:12px 0;line-height:1.7;overflow-wrap:anywhere}
+.plan-card h3{font-size:20px;color:#514482;margin:3px 0 8px;line-height:1.4}
+.plan-card h4{font-size:15px;color:#514482;margin:14px 0 3px}
+.plan-card p{margin:5px 0}
+.plan-card ul{padding-left:20px;margin:6px 0}
+.plan-card li+li{margin-top:8px}
+.plan-question{background:white;border-radius:10px;padding:12px;margin:6px 0 12px;font-weight:600}
+.plan-annual{margin:8px 0}
+.plan-annual strong{color:#514482}
+
 </style>
 <link rel="stylesheet" href="improvements.css?v=20261111-room-picker">
 <style>
@@ -231,6 +267,9 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <div id="map"></div>
 <main id="personalHome" hidden>
 <div class="home-content">
+<section id="nextServiceCard" class="service-next" aria-label="次の会衆の伝道">
+  <h2>次の会衆の伝道</h2><div id="nextServiceBody" role="status">予定を確認しています。</div>
+</section>
 <div class="home-menu" aria-label="ホームメニュー">
 <details class="home-section" id="homeMenuMaps">
 <summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
@@ -244,18 +283,16 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </div>
 </details>
 <details class="home-section" id="homeMenuSchedule">
-<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></svg></span><span class="home-section-label"><strong>予定表</strong><small>今週・来週の奉仕の予定</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></svg></span><span class="home-section-label"><strong>予定表</strong><small>会衆の伝道・取り組み・年間予定</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
 <div class="home-section-body">
-<section id="homeSchedule" aria-labelledby="scheduleTitle">
-<h2 id="scheduleTitle">奉仕の予定</h2>
-<div class="schedule-tabs" role="group" aria-label="表示する週">
-<button type="button" data-schedule-week="0" aria-pressed="true" disabled>今週</button>
-<button type="button" data-schedule-week="1" aria-pressed="false" disabled>来週</button>
+<section id="homeSchedule" aria-label="奉仕の予定">
+<div class="schedule-tabs plan-tabs" role="group" aria-label="予定表の表示">
+<button type="button" data-plan-tab="service" aria-pressed="true">会衆の伝道</button>
+<button type="button" data-plan-tab="week" aria-pressed="false">今週の取り組み</button>
+<button type="button" data-plan-tab="month" aria-pressed="false">今月の取り組み</button>
+<button type="button" data-plan-tab="annual" aria-pressed="false">年間予定</button>
 </div>
-<p id="scheduleRange" class="schedule-range"></p>
-<ul id="scheduleList"></ul>
-<p id="scheduleStatus" role="status">予定を確認しています。</p>
-<div id="scheduleNext" hidden></div>
+<div id="planContent" aria-live="polite"></div>
 <p id="scheduleUpdated"></p>
 </section>
 </div>
@@ -917,7 +954,8 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 <button id="cloudUndoRestore" type="button" hidden>この端末の復元前の記録に戻す</button>
 </details></dialog>
 <script src="personal-cloud.js?v=20261108-backup-menu"></script>
-<script src="schedule.js?v=20261219-schedule1"></script>
+<script src="service-plan-2027.js?v=20261221-1"></script>
+<script src="service-plan.js?v=20261221-plan2"></script>
 </body>
 </html>
 
