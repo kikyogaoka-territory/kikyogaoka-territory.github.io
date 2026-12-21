@@ -1,7 +1,7 @@
-// 2027年 桔梗が丘会衆の伝道予定表（2026-12-21版）
+// 2027年 桔梗が丘会衆の伝道予定表（2026-12-22版）
 window.SERVICE_PLAN = {
   "year": 2027,
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "coverageStart": "2027-01-01",
   "coverageEnd": "2027-04-30",
   "events": [
@@ -35,7 +35,7 @@ window.SERVICE_PLAN = {
       "time": "10:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "浪越 壮太郎",
+      "leader": "野村 晃史",
       "place": "かぼちゃ公園",
       "tag": "祝日"
     },
@@ -44,7 +44,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "木牧 重行",
+      "leader": "浪越 壮太郎",
       "place": "かぼちゃ公園"
     },
     {
@@ -52,7 +52,7 @@ window.SERVICE_PLAN = {
       "time": "10:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "楠野 剛",
+      "leader": "坂井 和友",
       "place": "比奈知ダム親水公園"
     },
     {
@@ -60,7 +60,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "坂井 和友",
+      "leader": "楠野 剛",
       "place": "名張市役所"
     },
     {
@@ -100,7 +100,7 @@ window.SERVICE_PLAN = {
       "time": "10:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "中村 嘉孝",
+      "leader": "坂井 和友",
       "place": "英心高校裏公園"
     },
     {
@@ -133,7 +133,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "木牧 重行",
+      "leader": "中村 嘉孝",
       "place": "名張市役所"
     },
     {
@@ -167,7 +167,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "坂井 和友",
+      "leader": "木牧 重行",
       "place": "かぼちゃ公園",
       "tag": "招待開始"
     },
