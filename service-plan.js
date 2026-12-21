@@ -2,9 +2,9 @@
 'use strict';
 const root=document.getElementById('homeSchedule'), home=document.getElementById('personalHome');
 if(!root||!home||home.hidden)return;
-const body=document.getElementById('planContent'), next=document.getElementById('nextServiceBody'), updated=document.getElementById('scheduleUpdated');
+const body=document.getElementById('planContent'), updated=document.getElementById('scheduleUpdated');
 const plan=window.SERVICE_PLAN;
-if(!plan||!Array.isArray(plan.events)){next.textContent='予定を読み込めませんでした。';body.textContent='配布予定表をご確認ください。';return;}
+if(!plan||!Array.isArray(plan.events)){body.textContent='配布予定表をご確認ください。';return;}
 const WOL='https://wol.jw.org/ja/wol/d/r7/lp-j/';
 const DAY=86400000,JST=32400000;
 const key=ms=>new Date(ms+JST).toISOString().slice(0,10);
@@ -27,20 +27,6 @@ function currentWeek(){
  return plan.weeks.findIndex(w=>weekStart(w)===monday);
 }
 function defaultWeek(){const i=currentWeek();if(i!==-1)return i;return plan.weeks.findIndex(w=>weekStart(w)>today());}
-function dateStamp(e){return Date.parse(e.date+'T'+(e.time||'00:00')+':00+09:00');}
-function upcoming(e){return e.time?dateStamp(e)>=now():(e.endDate||e.date)>=today();}
-function nextService(){
- const e=plan.events.find(e=>e.kind==='service'&&upcoming(e));
- next.replaceChildren();
- if(!e){next.append(el('p','次の会衆の伝道は追ってお知らせします。'));return;}
- next.append(el('span',plan.year+'年 '+day(e.date)+' '+e.time,'schedule-date'),el('strong',e.place),el('p','司会　'+e.leader));
- if(e.tag)next.append(el('span',e.tag,'plan-badge'));
- if(today()<plan.coverageStart)next.append(el('p','2027年の掲載予定です。年内の予定は最新の連絡をご確認ください。','plan-note'));
- const group=plan.events.find(g=>g.kind==='group'&&g.date===e.date&&upcoming(g)&&dateStamp(g)<dateStamp(e));
- if(group)next.append(el('p',group.time+' '+group.title+'（'+group.place+'） '+group.note,'plan-note'));
- if(e.note)next.append(el('p',e.note,'plan-note'));
- next.append(maps(e.place));
-}
 function selector(label,values,selected,change){
  const wrap=el('div',null,'plan-controls'),lab=el('label',label),select=el('select');
  values.forEach(([v,t])=>{const o=el('option',t);o.value=String(v);select.append(o);});
@@ -102,13 +88,13 @@ function annual(){
 }
 const tabs=root.querySelectorAll('[data-plan-tab]');
 function render(){
- nextService();body.replaceChildren();
+ body.replaceChildren();
  tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.planTab===tab)));
  ({service,week,month:monthly,annual})[tab]();
  updated.textContent='2027年予定表（'+plan.updated+'版）｜変更時は会衆からの最新の連絡をご確認ください。';
 }
 tabs.forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.planTab;render();}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!manualMonth)month=coverageMonth();render();}});
-setInterval(()=>{if(!document.hidden){nextService();if(!manualMonth&&month!==coverageMonth()){month=coverageMonth();render();}else if(tab==='week'&&!manualWeek&&weekIndex!==defaultWeek()){render();}else if(tab==='month'&&!manualFocus&&focusMonth!==coverageMonth()){render();}}},60000);
+setInterval(()=>{if(!document.hidden){if(!manualMonth&&month!==coverageMonth()){month=coverageMonth();render();}else if(tab==='week'&&!manualWeek&&weekIndex!==defaultWeek()){render();}else if(tab==='month'&&!manualFocus&&focusMonth!==coverageMonth()){render();}}},60000);
 render();
 })();
