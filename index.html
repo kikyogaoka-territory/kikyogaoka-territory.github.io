@@ -251,6 +251,29 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
  .home-map-link strong{font-size:16px}
 }
 </style>
+<style>
+.home-policy{margin:20px 0 8px;color:#514482;text-align:center}
+.home-policy-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.home-policy-nav button{min-height:48px;flex:1 1 180px;border:1px solid #ded5eb;border-radius:12px;background:#fff;color:#514482;font:inherit;font-size:16px;font-weight:600;padding:10px 12px;cursor:pointer}
+.home-policy-date{font-size:13px;color:#686071;margin:10px 0}
+#policyNotice{margin:0 0 18px;border:1px solid #ded5eb;border-radius:14px;padding:14px;background:#fff;color:#39334e;line-height:1.65}
+#policyNotice h2{font-size:18px;margin:0 0 8px;color:#514482}
+#policyNotice ul{margin:0 0 12px;padding-left:1.3em;font-size:15px}
+#policyNotice button{min-height:48px;width:100%;border:0;border-radius:10px;background:#514482;color:white;font:inherit;font-weight:600;cursor:pointer}
+#policyNotice[hidden],.policy-document[hidden]{display:none}
+#policyDialog{box-sizing:border-box;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 32px);border:1px solid #ded5eb;border-radius:18px;padding:0;color:#39334e;background:#fff;overflow:auto}
+#policyDialog::backdrop{background:rgba(35,28,53,.55)}
+.policy-heading{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #ded5eb;background:#fff}
+.policy-heading h2{margin:0;font-size:20px;color:#514482;line-height:1.4}
+.policy-heading button{width:48px;height:48px;flex-shrink:0;border:1px solid #ded5eb;border-radius:12px;background:#f8f5fc;color:#514482;font-size:28px;cursor:pointer}
+.policy-document{font-size:16px;line-height:1.8;padding:4px 18px 18px;overflow-wrap:anywhere}
+.policy-document h3{font-size:18px;color:#514482;margin:20px 0 4px}
+.policy-document p{margin:6px 0 12px}
+.policy-document a{color:#514482;text-decoration:underline}
+.policy-end{padding:0 18px 18px}
+.policy-end button{width:100%;min-height:48px;background:#514482;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.home-policy button:focus-visible,#policyNotice button:focus-visible,#policyDialog button:focus-visible{outline:3px solid #7060aa;outline-offset:2px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -269,6 +292,11 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <main id="personalHome" hidden>
 <div class="home-content">
 <div class="kikyo-welcome"><div class="home-hero-copy"><h1>伝道を楽しもう</h1><blockquote class="home-scripture"><p>そして毎日，…家から家へと行って教え，キリストであるイエスについての良い知らせを広め続けて，やめなかった。</p><cite>使徒 5:42</cite></blockquote></div><svg viewBox="0 0 340 300" aria-hidden="true"><circle cx="209" cy="119" r="90" fill="#e5dcf5"/><circle cx="256" cy="60" r="24" fill="#f8d977"/><path d="M0 244 Q105 165 340 205V300H0" fill="#dce5d3"/><path d="M0 282 Q161 212 340 257V300H0" fill="#c8d9bd"/><path d="M115 300 Q260 245 197 210 Q168 193 209 172" fill="none" stroke="#fff9e5" stroke-width="31"/><path d="M71 217V120M270 213V150" stroke="#81965c" stroke-width="8"/><ellipse cx="70" cy="111" rx="38" ry="51" fill="#7caa71"/><ellipse cx="274" cy="142" rx="29" ry="39" fill="#91b47b"/><path d="M148 155L186 125L222 155V196H148Z" fill="#fff9e9"/><path d="M138 155L185 116L232 155" fill="none" stroke="#d0a36d" stroke-width="10" stroke-linejoin="round"/><rect x="177" y="166" width="18" height="30" rx="3" fill="#9cba8a"/><rect x="156" y="161" width="12" height="12" rx="2" fill="#ebd48f"/><g transform="translate(112 188)"><ellipse cx="0" cy="62" rx="30" ry="7" fill="#aaa0bf" opacity=".2"/><path d="M-9 45L-16 59M10 45L18 59" stroke="#6c895a" stroke-width="6" stroke-linecap="round"/><ellipse cy="27" rx="21" ry="25" fill="#8eb378"/><path d="M-16 27Q-41 9 -34 34Q-24 42 -16 33M16 27Q35 6 37 23Q35 36 18 34" fill="#789e65"/><g transform="translate(0 -6) scale(1.15)"><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8b78ca" transform="rotate(0)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#9c88d5" transform="rotate(72)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#8470c3" transform="rotate(144)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#a591dd" transform="rotate(216)"/><path d="M0 4 C-19 -7 -16 -24 0 -38 C16 -24 19 -7 0 4Z" fill="#7762b5" transform="rotate(288)"/><circle r="17" fill="#c8b9ec"/><circle cx="-6" cy="-1" r="2.2" fill="#423657"/><circle cx="6" cy="-1" r="2.2" fill="#423657"/><ellipse cx="-11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><ellipse cx="11" cy="5" rx="3.5" ry="2" fill="#eaaecb"/><path d="M-4 6Q0 11 4 6" fill="none" stroke="#423657" stroke-width="2" stroke-linecap="round"/></g></g><path d="M305 236l4-15 5 15M37 256l4-14 5 14" fill="none" stroke="#6f985a" stroke-width="3"/><g fill="#fffdf0"><circle cx="44" cy="210" r="4"/><circle cx="290" cy="260" r="4"/></g></svg></div>
+<section id="policyNotice" aria-labelledby="policyNoticeTitle" hidden>
+<h2 id="policyNoticeTitle">利用上のお願い</h2>
+<ul><li>訪問先の方のプライバシーを尊重し，必要な情報だけを記録してください。</li><li>「訪問しない」という希望に配慮し，区域使用後は不要な記録を整理してください。</li><li>共有リンクや本人専用の復元カードを適切に管理してください。</li></ul>
+<button id="policyNoticeConfirm" type="button">確認しました</button>
+</section>
 <div class="home-menu" aria-label="ホームメニュー">
 <details class="home-section" id="homeMenuMaps">
 <summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
@@ -337,6 +365,13 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </div>
 <div class="kikyo-links"><a id="congregationSite" class="congregation-site" href="https://sites.google.com/view/kikyogaoka/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">桔梗が丘会衆サイト <span aria-hidden="true">↗</span><span class="visually-hidden">（別タブで開きます）</span></a>
 </div>
+<footer class="home-policy" aria-label="アプリの利用について">
+<nav class="home-policy-nav" aria-label="利用規約とプライバシーポリシー">
+<button type="button" data-policy="terms">利用規約</button>
+<button type="button" data-policy="privacy">プライバシーポリシー</button>
+</nav>
+<p class="home-policy-date">2026年12月26日 改定</p>
+</footer>
 </div>
 </main>
 </div>
@@ -954,6 +989,55 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 <script src="personal-cloud.js?v=20261108-backup-menu"></script>
 <script src="service-plan-2027.js?v=20261222-1"></script>
 <script src="service-plan.js?v=20261221-compact-home"></script>
+<dialog id="policyDialog" aria-labelledby="policyDialogTitle">
+<div class="policy-heading"><h2 id="policyDialogTitle">利用規約</h2><form method="dialog"><button type="submit" aria-label="閉じる">×</button></form></div>
+<article id="policyTerms" class="policy-document">
+<p>桔梗が丘会衆 伝道用アプリ<br>2026年12月26日　初版</p>
+<h3>第1条　目的</h3><p>本アプリは，桔梗が丘会衆の伝道活動を支援し，区域の管理や使用を円滑にすることを目的としています。</p>
+<h3>第2条　利用範囲</h3><p>会衆の取り決めに従い，伝道活動のために使用してください。地図や記録，内部の案内を目的外に利用したり，無断で転載・配布したりしないでください。</p>
+<h3>第3条　個人情報の保護</h3><p>訪問先の方々のプライバシーを尊重し，氏名・連絡先・信条・健康状態などの不必要な個人情報を記録しないでください。「訪問しない」という希望に配慮し，記録を必要のない人に共有しないでください。</p>
+<h3>第4条　情報の管理</h3><p>訪問記録は会衆の取り決めに従って管理し，不要になった記録は整理してください。同行者への招待リンクは必要な同行者に限り共有し，本人専用の復元カードやバックアップファイルは他の人に渡さないでください。</p>
+<h3>第5条　外部サービス</h3><p>本アプリは，エホバの証人の公式アプリではありません。地図や外部サイトを利用する場合は，各サービスの利用規約に従ってください。公式出版物は公式サイトで閲覧し，無断転載しないでください。</p>
+<h3>第6条　利用上の注意</h3><p>地図や表示される情報が最新の状況と異なる場合があります。現地の状況や会衆からの最新の案内を確認し，安全に配慮して使用してください。通信や端末の故障などにより利用や記録の復元ができない場合があります。</p>
+<h3>第7条　変更・お問い合わせ</h3><p>機能や規約は必要に応じて変更することがあります。不明な点や問題が生じた場合は，会衆の奉仕監督または区域担当者にご相談ください。</p>
+</article>
+<article id="policyPrivacy" class="policy-document" hidden>
+<p>桔梗が丘会衆 伝道用アプリ<br>2026年12月26日　初版</p>
+<h3>1. 情報を利用する目的</h3><p>区域地図の利用，訪問記録の管理，奉仕時間や区域の使用履歴の確認，同行者との協力，「訪問しない」という希望への配慮，記録の保存・復元に必要な範囲で情報を取り扱います。</p>
+<h3>2. 端末に保存する情報</h3><p>訪問先の地図上の位置，訪問状況，日付，メモ，建物・部屋番号，再訪問，奉仕時間，使った区域の履歴，設定や共有・バックアップに必要な情報を，お使いのブラウザーに保存します。通信できない時の報告位置やオフライン地図も端末に保存される場合があります。</p>
+<h3>3. 記録の自動バックアップ</h3><p>対応する端末では，通信時に訪問記録（個人メモを含む），奉仕時間，区域の使用履歴などを端末で暗号化し，外部の保存サービス（ChatGPT Sites）に送信します。本人専用の復元カードを用いて記録を復元できます。保存用の識別情報や認証情報も通信に使用します。復元カードは他の人に渡さないでください。</p><p>手動で書き出したバックアップファイルには個人記録が含まれることがあります。安全な場所に保管してください。</p>
+<h3>4. 同行者と共有する情報</h3><p>同行者と共有する機能を使うと，区域番号，訪問先の位置，部屋番号，訪問状況，更新日時が共有サービスに送信され，共有リンクを受け取った同行者が確認できます。個人メモや奉仕時間はこの共有には含めません。招待リンクを必要な同行者以外に渡さず，使用後は共有を終了してください。</p>
+<h3>5. 「訪問しない」と建物の共有情報</h3><p>希望に配慮するため，共有サービスから「訪問しない」位置を取得し，地図に表示します。報告フォームを開く際は，区域番号と選択した位置が報告サービスに渡されます。共有の建物・部屋番号はGoogleスプレッドシートから取得します。公開の地図に表示される共有情報は外部からも参照される可能性があるため，必要のない情報は登録しないでください。訂正や削除が必要な場合は担当者へお知らせください。</p>
+<h3>6. 現在地・カメラ</h3><p>現在地ボタンを使うと，許可された端末の位置を取得して地図を表示します。QRコードの読み取りには，許可されたカメラや選択した写真を使い，読み取り処理は端末内で行います。位置やカメラの許可は端末・ブラウザーの設定で変更できます。</p>
+<h3>7. 外部サービス・通信</h3><p>本アプリはGitHub Pagesで配信し，地理院タイル（国土地理院），Googleスプレッドシート，ChatGPT Sites等を利用します。地図の閲覧範囲に対応するタイルの要求や接続元IPアドレス等の通信情報が各提供元に送られる場合があります。Googleマップの経路案内を開くと，選択した目的地の情報がGoogleに渡されます。外部リンクを開いた後は各提供元の取り扱いに従います。</p>
+<p><a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> ／ <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Google</a> ／ <a href="https://openai.com/ja-JP/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">OpenAI</a> ／ <a href="https://www.gsi.go.jp/" target="_blank" rel="noopener noreferrer">国土地理院</a></p>
+<h3>8. 保存期間と削除</h3><p>区域の使用を終えたら，訪問記録の整理機能で不要な記録を削除してください。再訪問，奉仕時間，使った地図の履歴などは，必要に応じて個別に整理できます。ブラウザーのデータを消去すると端末の記録や復元設定が失われることがあります。</p><p>端末上で削除しても，以前の暗号化バックアップ，同行者の端末，共有サービスや書き出したファイルに記録が残る場合があります。保存期間は情報の種類やサービスにより異なります。共有情報やバックアップの訂正・削除については担当者にご相談ください。</p>
+<h3>9. 安全管理とお問い合わせ</h3><p>記録は必要最小限にし，端末のロックや復元カードの管理にご協力ください。情報の取り扱い，訂正・削除，端末紛失などのご相談は，会衆の奉仕監督または区域担当者までお願いします。機能や取り扱いが変わる場合は本方針を更新します。</p>
+</article>
+<div class="policy-end"><form method="dialog"><button type="submit">閉じる</button></form></div>
+</dialog>
+<script>
+(()=>{
+ const version='20261226-1', key='policy-notice-version';
+ const dialog=document.getElementById('policyDialog'), title=document.getElementById('policyDialogTitle');
+ const terms=document.getElementById('policyTerms'), privacy=document.getElementById('policyPrivacy');
+ document.querySelectorAll('[data-policy]').forEach(button=>button.addEventListener('click',()=>{
+  const isPrivacy=button.dataset.policy==='privacy';
+  title.textContent=isPrivacy?'プライバシーポリシー':'利用規約';
+  terms.hidden=isPrivacy;privacy.hidden=!isPrivacy;
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+ }));
+ const notice=document.getElementById('policyNotice');
+ if(document.body.classList.contains('home-view')){
+  try{notice.hidden=localStorage.getItem(key)===version;}catch{notice.hidden=false;}
+ }
+ document.getElementById('policyNoticeConfirm').addEventListener('click',()=>{
+  try{localStorage.setItem(key,version);}catch{}
+  notice.hidden=true;
+ });
+})();
+</script>
 </body>
 </html>
 
