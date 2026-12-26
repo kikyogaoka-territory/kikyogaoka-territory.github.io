@@ -224,6 +224,12 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 .home-map-link strong{font-size:17px;line-height:1.4;overflow-wrap:anywhere}
 .home-map-link small{font-size:13px;color:#655d72}
 .home-map-link>span:last-child{font-size:30px;line-height:1;flex-shrink:0}
+.home-assigned{margin-top:12px;border:1px solid #e0d8ed;border-radius:12px;background:#f8f5fc;color:#514482;overflow:hidden}
+.home-assigned>summary.home-map-link{margin:0;border:0;border-radius:0;cursor:pointer;list-style:none}
+.home-assigned>summary::-webkit-details-marker{display:none}
+.home-assigned>summary .home-section-chevron{font-size:inherit;line-height:normal;margin-right:5px}
+.home-assigned[open]>summary .home-section-chevron{transform:rotate(225deg);margin-top:6px}
+.home-assigned>p{margin:0;padding:12px 14px 16px;border-top:1px solid #e0d8ed;font-size:15px;line-height:1.65;color:#655d72}
 #homeMenuMaps .home-qr-entry{margin:16px 0 0}
 #homeMenuSchedule #homeSchedule{border:0;border-radius:0;margin:0;padding:16px 0 0}
 #homeMenuRecords .home-service-timer{margin:16px 0}
@@ -299,8 +305,12 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </section>
 <div class="home-menu" aria-label="ホームメニュー">
 <details class="home-section" id="homeMenuMaps">
-<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>割り当て・全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
 <div class="home-section-body">
+<details class="home-assigned" id="homeAssignedMaps">
+<summary class="home-map-link"><span><strong>割り当てられた地図</strong><small>個人用・グループ用の区域</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<p>割り当て情報の連携は準備中です。</p>
+</details>
 <a class="home-map-link" href="?t=all"><span><strong>会衆の区域割り当て（S-54）</strong><small>会衆全体の区域を地図で見る</small></span><span aria-hidden="true">›</span></a>
 <a class="home-map-link" href="?t=all&amp;list=1"><span><strong>区域地図のカード（S-12）</strong><small>番号や地区名から区域を選ぶ</small></span><span aria-hidden="true">›</span></a>
 <section class="home-qr-entry" aria-label="QRコードから区域を開く">
