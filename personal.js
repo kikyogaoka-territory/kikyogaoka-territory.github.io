@@ -144,7 +144,7 @@ window.Personal = (() => {
     document.getElementById('homeMinutes').textContent=duration(current.reduce((sum,x)=>sum+x.min,0));
     document.getElementById('homeMonthSummary').textContent=new Set(monthly.map(x=>x.date)).size+'日 · 合計 '+duration(monthly.reduce((sum,x)=>sum+x.min,0));
     const host=document.getElementById('homeService');host.replaceChildren();
-    if(!monthly.length)empty(host,'この月の奉仕時間はまだありません。「奉仕を始める」から記録できます。');
+    if(!monthly.length)empty(host,'この月の奉仕時間はまだありません。タイマーの「開始」から記録できます。');
     for(const x of monthly){
       const row=el('div','home-service-row');
       const text=el('span','home-map-text');text.appendChild(el('strong','',Records.displayDate(x.date)));
@@ -166,7 +166,7 @@ window.Personal = (() => {
     const button=document.getElementById('homeServiceToggle'),clock=document.getElementById('homeServiceClock'),resume=document.getElementById('homeActive');
     try{
       const active=App.serviceActive();button.disabled=false;button.classList.toggle('running',!!active);
-      button.textContent=active?'■ 奉仕を終える':'▶ 奉仕を始める';
+      button.textContent=active?'■ 終了':'▶ 開始';
       clock.textContent=active?'計測中 '+App.serviceElapsed(active.start).padStart(8,'0'):'00:00:00';
       resume.hidden=!active?.terr;
       if(active?.terr){resume.href=mapLink(active.terr);resume.textContent='区域 '+Territory.number(active.terr)+' の地図に戻る →';}
