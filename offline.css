@@ -1,1 +1,35 @@
-.offline-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 12px;background:#f1ecf8;color:#51446d;font-size:12px;z-index:1101}.offline-bar button{border:1px solid #d0c4e4;background:#fff;color:#51446d;border-radius:14px;padding:5px 10px;font:inherit}.offline-bar.is-offline{background:#fff0d1;color:#6a4b16}#offlinePanel{border:0;border-radius:18px;padding:22px;width:min(420px,calc(100vw - 28px));max-height:85dvh;overflow:auto;color:#40364e;box-shadow:0 10px 50px #0004}#offlinePanel::backdrop{background:#0006}#offlinePanel h2{font-size:20px;margin:0 0 14px}#offlinePanel p{font-size:14px;line-height:1.7}#offlinePanel button,#offlinePanel a.offline-link{font:inherit;border:1px solid #cfc3df;border-radius:10px;padding:10px 13px;color:#59417f;background:#f3eefb;margin:4px 6px 4px 0;display:inline-block;text-decoration:none}#offlinePanel button:disabled{opacity:.55}#offlinePanel ul{padding:0;list-style:none}#offlinePanel li{padding:12px 0;border-top:1px solid #e6e0ee}#offlinePanel small{display:block;line-height:1.7;color:#746b7e}.offline-close{float:right}.offline-progress{width:100%}.offline-stale{color:#8b5d16;font-weight:600}
+.offline-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:3px 12px;background:#f8f6fb;color:#53476d;border-bottom:1px solid #e6dfef;font-size:12px;flex:0 0 auto;z-index:1101}
+.offline-bar-state{display:grid;gap:2px;min-width:0;line-height:1.4}
+#offlineStatus{font-weight:600;overflow-wrap:anywhere}
+#offlineAlerts{font-size:12px;color:#8b5418;overflow-wrap:anywhere}
+.offline-bar button{flex:0 0 auto;min-height:44px;border:1px solid #d0c4e4;background:#fff;color:#51446d;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.offline-bar.is-offline,.offline-bar.has-alert{background:#fff4dd;color:#6a4b16;border-bottom-color:#ead8ae}
+.offline-bar button:focus-visible,#offlinePanel button:focus-visible,#offlinePanel a:focus-visible,#offlinePanel summary:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+#offlinePanel{border:0;border-radius:18px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:85dvh;overflow:auto;color:#40364e;background:#fff;box-shadow:0 10px 50px #0004}
+#offlinePanel::backdrop{background:#0006}
+.offline-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#fff;padding:12px 0;border-bottom:1px solid #e6e0ee;z-index:2}
+#offlinePanel h2{font-size:21px;margin:0}
+#offlinePanel h3{font-size:17px;margin:0 0 7px;color:#514482}
+#offlinePanel p{font-size:14px;line-height:1.6;margin:6px 0}
+#offlinePanel .offline-connection{margin:12px 0;padding:9px 10px;border-radius:9px;background:#f4f1f9;font-weight:600}
+.offline-section{padding:14px 0;border-bottom:1px solid #e6e0ee}
+#offlinePanel .offline-current{font-weight:600}
+#offlinePanel .offline-help{color:#706679;font-size:13px}
+#offlinePanel button,#offlinePanel a.offline-link{font:inherit;font-size:14px;border:1px solid #d9d0e7;border-radius:9px;min-height:44px;padding:9px 12px;color:#514482;background:#f8f5fc;display:inline-flex;justify-content:center;align-items:center;text-align:center;text-decoration:none;cursor:pointer}
+#offlinePanel #offlineClose{width:44px;padding:4px;font-size:25px;flex:0 0 auto}
+#offlinePanel .offline-primary{width:100%;margin:7px 0;background:#514482;border-color:#514482;color:#fff;font-weight:700}
+#offlinePanel button:disabled{opacity:.55;cursor:default}
+#offlinePanel ul{padding:0;list-style:none;margin:8px 0 0;font-size:14px;color:#625a6d}
+#offlinePanel li{padding:10px 0;border-top:1px solid #e6e0ee}
+#offlinePanel li a.offline-link{display:flex;width:100%;justify-content:flex-start;font-weight:600;text-align:left}
+#offlinePanel li button{font-size:13px;background:#fff;color:#85534a;border-color:#e3d5d1;margin-top:5px}
+#offlinePanel small{display:block;line-height:1.6;color:#746b7e;margin:4px 0}
+.offline-progress{width:100%;margin:5px 0}
+#offlinePanel .offline-stale{color:#80551b;font-weight:600}
+#offlinePanel .personal-save-status{margin:8px 0;padding:10px;border-radius:9px;font-size:14px}
+#offlinePanel .sync-panel{position:static;z-index:auto;border-radius:9px;padding:10px;margin-top:8px;font-size:14px}
+#offlinePanel .sync-panel[open] #syncDetails{max-height:none;overflow:visible}
+#offlinePanel .offline-help-details{margin:14px 0 0;font-size:14px;color:#625a6d}
+#offlinePanel summary{cursor:pointer}
+#offlinePanel [hidden],.offline-bar [hidden]{display:none!important}
+@media(max-width:350px){.offline-bar{padding:3px 8px;gap:6px}.offline-bar button{font-size:13px;padding:7px 9px}#offlinePanel{padding:0 13px 15px}}
