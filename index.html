@@ -86,7 +86,9 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 .svc-item .svc-del{margin-left:auto;border:none;background:none;color:#d9333f;font-size:20px;line-height:1;cursor:pointer;padding:0 6px;}
 .sec-title{font-size:13px;font-weight:700;color:#555;margin:4px 0 8px;}
 .sec-title.div{border-top:1px solid #eee;margin-top:18px;padding-top:14px;}
-.ov-listbtn{display:none;position:absolute;left:50%;transform:translateX(-50%);top:54px;z-index:1000;border:none;border-radius:22px;padding:10px 18px;font-size:16px;font-weight:700;background:#fff;color:#1f2937;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer;max-width:calc(100% - 100px);min-height:44px;}
+.overview-boundary-toggle{min-height:44px;padding:9px 13px;border:2px solid #7048e8;border-radius:12px;background:#fff;color:#514482;font:inherit;font-size:16px;font-weight:700;box-shadow:0 2px 7px #0003;cursor:pointer;white-space:nowrap}
+.overview-boundary-toggle[aria-pressed="true"]{background:#7048e8;color:#fff}
+.overview-boundary-toggle:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
 .ov-sum{background:#f4f6f8;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;color:#3a4654;}
 .ov-sum b{font-size:15px;color:#1e7a34;}
 .ov-item{display:flex;align-items:center;gap:10px;padding:11px 4px;border:0;border-bottom:1px solid #ddd;font:inherit;font-size:17px;cursor:pointer;width:100%;min-height:52px;text-align:left;background:#fff;color:#1f2937;}
@@ -532,7 +534,6 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </div>
 
 <button id="btnSvc" class="svc-pill" type="button" hidden>■ 奉仕を終える</button>
-<button id="btnOvList" class="ov-listbtn" type="button">区域を検索・一覧（S-12）</button>
 
 <div class="sheet" id="ovSheet">
 <div class="card">
@@ -643,43 +644,68 @@ function buildOverview(){
     maxZoom:21, maxNativeZoom:18, attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル（国土地理院）</a>'
   }).addTo(map);
 
-  let bounds = null;
+  let bounds = null, congregationOutline = null;
   // 会衆全体の外枠（白フチ＋紫線で見やすく、内側はごく薄く着色）
   if(window.CONGREGATION && window.CONGREGATION.boundary && window.CONGREGATION.boundary.length){
     // 下に白い縁取り（どんな地図色の上でも線が浮き立つ）
     L.polygon(window.CONGREGATION.boundary,{color:"#ffffff",weight:7,opacity:.85,fill:false}).addTo(map);
     // 上に本線（紫）＋ごく薄い面
-    const cong = L.polygon(window.CONGREGATION.boundary,{color:"#7048e8",weight:3,opacity:1,fillColor:"#7048e8",fillOpacity:.05}).addTo(map);
-    bounds = cong.getBounds();
+    congregationOutline = L.polygon(window.CONGREGATION.boundary,{color:"#7048e8",weight:3,opacity:1,fillColor:"#7048e8",fillOpacity:.05}).addTo(map);
+    bounds = congregationOutline.getBounds();
   }
   // 各区域の境界＋丸数字ラベル
   const T = window.TERRITORIES || {};
-  const polygons = new Map();
+  const polygons = new Map(), territoryLayer = L.layerGroup().addTo(map);
   Object.keys(T).forEach(function(num){
     const t = T[num],display=Territory.number(num),wide=display.length>3;
     if(!t.boundary || !t.boundary.length) return;
-    const p = L.polygon(t.boundary,{color:"#d9333f",weight:2.5,fillColor:"#d9333f",fillOpacity:.28}).addTo(map);
+    const p = L.polygon(t.boundary,{color:"#d9333f",weight:2.5,fillColor:"#d9333f",fillOpacity:.28}).addTo(territoryLayer);
     polygons.set(num,p);
     p.on('click',function(){ selectTerritory(num); });
     // 重心（単純平均）にラベル
     let la=0, lo=0;
     t.boundary.forEach(function(c){ la+=c[0]; lo+=c[1]; });
     la/=t.boundary.length; lo/=t.boundary.length;
-    const label = L.marker([la,lo],{icon:L.divIcon({className:"",html:'<div class="terr-label'+(wide?' terr-label-wide':'')+'">'+App.escape(display)+'</div>',iconSize:[wide?68:30,30],iconAnchor:[wide?34:15,15]})}).addTo(map);
+    const label = L.marker([la,lo],{icon:L.divIcon({className:"",html:'<div class="terr-label'+(wide?' terr-label-wide':'')+'">'+App.escape(display)+'</div>',iconSize:[wide?68:30,30],iconAnchor:[wide?34:15,15]})}).addTo(territoryLayer);
     label.on('click',function(){ selectTerritory(num); });
     bounds = bounds ? bounds.extend(p.getBounds()) : p.getBounds();
   });
   if(bounds) map.fitBounds(bounds,{padding:[30,30]});
   setTimeout(function(){ map.invalidateSize(); }, 300);
 
-  // 公開区域の検索と選択。貸出・進捗は非公開の台帳で管理する。
-  const ovBtn=document.getElementById('btnOvList');
-  ovBtn.style.display='block';
+  // S-54は地図のみ。会衆全体の境界線と各区域の表示を切り替える。
+  let boundaryOnly=false, boundaryButton=null;
+  if(congregationOutline){
+    const control=L.control({position:'topleft'});
+    control.onAdd=function(){
+      const button=document.createElement('button');
+      button.id='ovBoundaryOnly';button.type='button';button.className='overview-boundary-toggle';
+      button.textContent='紫の線のみ';button.setAttribute('aria-pressed','false');
+      L.DomEvent.disableClickPropagation(button);L.DomEvent.disableScrollPropagation(button);
+      button.addEventListener('click',function(){
+        boundaryOnly=!boundaryOnly;
+        if(boundaryOnly)map.removeLayer(territoryLayer);else territoryLayer.addTo(map);
+        congregationOutline.setStyle({fill:!boundaryOnly,fillOpacity:boundaryOnly?0:.05});
+        button.setAttribute('aria-pressed',String(boundaryOnly));
+      });
+      boundaryButton=button;return button;
+    };
+    control.addTo(map);
+  }
+
+  // 公開区域の検索と一覧はホームのS-12入口からのみ表示する。
+  // 地図上の区域選択は従来どおり。貸出・進捗は非公開の台帳で管理する。
   const ovSheet=document.getElementById('ovSheet');
   const ovSearch=document.getElementById('ovSearch');
   const ovDialog=document.getElementById('ovSelect');
   const ovLocate=document.getElementById('ovLocate');
-  function closeList(){ ovSheet.style.display='none'; ovBtn.focus(); }
+  function closeList(){
+    if(ovSheet.style.display!=='flex')return;
+    ovSheet.style.display='none';
+    const url=new URL(location.href);
+    if(url.searchParams.get('list')==='1'){url.searchParams.delete('list');history.replaceState(history.state,'',url);}
+    if(boundaryButton)boundaryButton.focus();
+  }
   function selectTerritory(num){
     const t=T[num];
     if(!t)return;
@@ -694,7 +720,6 @@ function buildOverview(){
     ovDialog.showModal();
   }
   document.getElementById('ovSelectClose').onclick=function(){ ovDialog.close(); };
-  ovBtn.onclick=function(){ renderOv(); ovSheet.style.display='flex'; };
   document.getElementById('ovX').onclick=closeList;
   ovSheet.onclick=function(e){ if(e.target===ovSheet)closeList(); };
   ovSheet.addEventListener('keydown',function(e){if(e.key==='Escape')closeList();});
@@ -725,7 +750,7 @@ function buildOverview(){
     });
     if(!matches.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='該当する区域がありません。';body.appendChild(empty);}
   }
-  if(new URLSearchParams(location.search).get('list')==='1')ovBtn.click();
+  if(new URLSearchParams(location.search).get('list')==='1'){renderOv();ovSheet.style.display='flex';}
 }
 
 // ====== 各区域ビュー ======
@@ -1091,7 +1116,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 <div><dt><span>🏢</span>建物を追加</dt><dd>押してから地図をタップし、アパート・マンションの建物と部屋を登録します。</dd></div>
 <div><dt><span>👥</span>同行者と共有</dt><dd>同行者と訪問の記録を共有するための画面を開きます。</dd></div>
 <div><dt><span>📋</span>訪問記録</dt><dd>この区域の家・部屋の記録を一覧で確認します。検索や記録の整理もできます。</dd></div>
-<div><dt><span>🗺️</span>会衆の区域割り当て（S-54）</dt><dd>区域全体の配置を見たり，区域地図のカード（S-12）を探したりできます。</dd></div>
+<div><dt><span>🗺️</span>会衆の区域割り当て（S-54）</dt><dd>区域全体の配置を見たり，紫の会衆境界線だけを表示したりできます。検索・一覧はホームの区域地図のカード（S-12）から開きます。</dd></div>
 <div><dt><span>↩</span>元に戻す</dt><dd>拡大・縮小ボタンの下にあります。直前の記録変更を元に戻します。</dd></div>
 <div><dt><span>＋ −</span>拡大・縮小</dt><dd>地図を拡大・縮小します。指で広げたり縮めたりしても操作できます。</dd></div>
 <div><dt><span>▶</span>奉仕時間タイマー</dt><dd>奉仕時間の計測はホームの「開始」から行います。計測中は地図の「奉仕を終える」でも保存できます。</dd></div>
