@@ -321,7 +321,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <section class="home-service-timer" aria-labelledby="homeTimerTitle">
 <h2 id="homeTimerTitle">奉仕時間タイマー</h2>
 <p id="homeServiceClock">00:00:00</p>
-<button id="homeServiceToggle" type="button">▶ 奉仕を始める</button>
+<button id="homeServiceToggle" type="button">▶ 開始</button>
 <p id="homeServiceMessage" role="status"></p>
 <a id="homeActive" class="home-active" hidden></a>
 </section>
@@ -522,7 +522,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <script src="backup-crypto.js?v=20261108-private-backup"></script>
 <script src="app-core.js?v=20261108-private-backup"></script>
 <script src="records.js?v=20261029-record-scope1"></script>
-<script src="personal.js?v=20261228-home-timer"></script>
+<script src="personal.js?v=20261228-timer-labels"></script>
 <script>
 const REQUEST_LEDGER='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
 const TERR_REF = (new URLSearchParams(location.search).get('t')||'home');
@@ -1021,7 +1021,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 <div><dt><span>🗺️</span>会衆の区域割り当て（S-54）</dt><dd>区域全体の配置を見たり，区域地図のカード（S-12）を探したりできます。</dd></div>
 <div><dt><span>↩</span>元に戻す</dt><dd>拡大・縮小ボタンの下にあります。直前の記録変更を元に戻します。</dd></div>
 <div><dt><span>＋ −</span>拡大・縮小</dt><dd>地図を拡大・縮小します。指で広げたり縮めたりしても操作できます。</dd></div>
-<div><dt><span>▶</span>奉仕を始める</dt><dd>ホームと地図で同じ奉仕時間を計測します。「奉仕を終える」を押すと保存されます。</dd></div>
+<div><dt><span>▶</span>奉仕時間タイマー</dt><dd>ホームの「開始」または地図の「奉仕を始める」で計測し、「終了」または「奉仕を終える」で保存します。</dd></div>
 </dl>
 <p class="menu-help-intro">家・建物の追加や報告の位置選択は、同じアイコンをもう一度押すと終了できます。</p>
 <form method="dialog"><button class="menu-help-close" type="submit">閉じる</button></form>
