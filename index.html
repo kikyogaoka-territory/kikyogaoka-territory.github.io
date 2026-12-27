@@ -249,7 +249,53 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 .home-menu>.home-service-timer{margin:0;background:#f5faf6;padding:16px}
 #homeTimerTitle{margin:0 0 8px;color:#254c3c;font-size:20px;line-height:1.35}
 .home-menu #homeServiceClock{font-size:28px;font-weight:700;margin-bottom:12px;overflow-wrap:anywhere}
-#homeMenuRecords .home-settings{margin:12px 0 0}
+#homeMenuRecords .home-settings{margin:0}
+/* Personal records: compact summaries and editing. */
+.home-record-groups{display:grid;gap:10px;padding-top:12px}
+.home-record-group{border:1px solid #e0d8ed;border-radius:14px;background:#fff;overflow:hidden}
+.home-record-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:66px;padding:12px;box-sizing:border-box}
+.home-record-group>summary::-webkit-details-marker{display:none}
+.home-record-group>summary:focus-visible{outline:3px solid #7060aa;outline-offset:-3px}
+.home-record-group[open]>summary{border-bottom:1px solid #e6e0ec}
+.home-record-group[open]>summary .home-section-chevron{transform:rotate(225deg);margin-top:6px}
+.home-record-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;color:#514482;background:#eee8f8}
+.home-record-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-record-service .home-record-icon{color:#285b44;background:#e8f2ec}
+.home-record-revisits .home-record-icon{color:#365e87;background:#eef3fa}
+.home-record-label{display:grid;gap:4px;flex:1;min-width:0;color:#39334e}
+.home-record-label strong{font-size:18px;line-height:1.35}
+.home-record-label small{font-size:14px;color:#655d72;line-height:1.35}
+.home-record-body{padding:12px;min-width:0}
+.home-record-body .home-month{font-size:15px;justify-content:space-between;flex-wrap:wrap}
+.home-record-body .home-month-summary{font-size:17px;font-weight:600;text-align:center;margin:10px 0}
+.home-record-action{width:100%;min-height:46px;padding:8px;border:1px solid #cdded2;border-radius:10px;background:#f5faf6;color:#285b44;font:inherit;font-weight:600;cursor:pointer}
+.home-record-body .home-map-heading{justify-content:flex-end}
+.home-record-body .home-map-heading button{font-size:15px;min-height:44px}
+.home-record-body .home-map-text strong{font-size:16px}
+.home-record-body .home-map-text small{font-size:13px}
+.home-record-body .home-service-row{gap:8px;flex-wrap:nowrap}
+.home-record-body .home-service-row>strong{font-size:16px}
+.home-service-edit{min-height:44px;min-width:52px;border:1px solid #ded5eb;border-radius:10px;color:#514482;background:#fff;font:inherit;font-size:15px;cursor:pointer;flex:0 0 auto}
+.home-record-cleanup>summary,.home-record-body .records-details>summary{font-size:15px}
+.home-record-cleanup button{display:block;width:100%;min-height:44px;border:1px solid #e4c9c2;border-radius:9px;color:#944a39;background:#fff8f6;margin:8px 0;padding:8px;font:inherit;cursor:pointer}
+#homeResetTimer{min-height:44px;margin:6px 0 0;padding:8px 12px;border:0;color:#944a39;background:transparent;text-decoration:underline;font:inherit;cursor:pointer}
+#homeServiceStatus{color:#285b44;font-size:15px;margin:8px 0}
+#homeServiceEditor{width:calc(100% - 32px);max-width:420px;max-height:90dvh;overflow:auto;box-sizing:border-box;padding:20px;border:0;border-radius:16px;color:#39334e;background:white;box-shadow:0 8px 36px #0005}
+#homeServiceEditor::backdrop{background:#0006}
+#homeServiceEditorForm{display:grid;gap:16px}
+.home-editor-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-editor-title h2{margin:0;font-size:21px}
+.home-editor-title button{border:0;background:transparent;font-size:28px;min-width:44px;min-height:44px;color:#514482;cursor:pointer}
+#homeServiceEditor label{display:grid;gap:6px;min-width:0;font-size:16px;font-weight:600}
+#homeServiceEditor input{width:100%;min-width:0;min-height:46px;box-sizing:border-box;border:1px solid #bdb4cb;border-radius:8px;padding:8px;font:inherit;color:#39334e;background:white}
+.home-editor-duration{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-editor-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.home-editor-actions button{min-height:46px;border:1px solid #ded5eb;border-radius:9px;padding:9px 14px;background:white;color:#514482;font:inherit;cursor:pointer}
+.home-editor-actions .home-editor-save{background:#285b44;color:white;border-color:#285b44}
+.home-editor-actions .home-service-delete{color:#944a39;border-color:#e4c9c2;background:#fff8f6;margin-right:auto}
+#homeServiceEditError{color:#944a39;margin:0;line-height:1.5}
+@media(max-width:360px){.home-record-body{padding:9px}.home-record-body .home-service-row{gap:5px}.home-record-body .home-service-row>strong{font-size:14px}.home-service-edit{min-width:44px;font-size:14px}.home-record-body .home-map-text strong{font-size:14px}}
+
 /* Compact welcome banner above the home menu. */
 .home-content>.kikyo-welcome{margin:0 0 14px;min-height:0;height:auto;display:flex;flex-direction:row;gap:16px;align-items:center;padding:14px 20px;border-radius:18px}
 .home-content>.kikyo-welcome h1{font-size:23px;margin:0 0 6px;line-height:1.35}
@@ -322,6 +368,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <h2 id="homeTimerTitle">奉仕時間タイマー</h2>
 <p id="homeServiceClock">00:00:00</p>
 <button id="homeServiceToggle" type="button">▶ 開始</button>
+<button id="homeResetTimer" class="home-timer-reset" type="button" hidden>0分からやり直す</button>
 <p id="homeServiceMessage" role="status"></p>
 <a id="homeActive" class="home-active" hidden></a>
 </section>
@@ -358,33 +405,60 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <details class="home-section" id="homeMenuRecords">
 <summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M8 7h8m-8 5h8m-8 5h5M3 7h2m-2 5h2m-2 5h2"/></svg></span><span class="home-section-label"><strong>自分の記録</strong><small>奉仕時間・再訪問・使った地図</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
 <div class="home-section-body">
-<div class="home-summary">
-<button id="homeServiceShortcut" type="button"><span>今月の奉仕</span><strong id="homeMinutes">0分</strong><small>時間の記録を見る ↓</small></button>
-<button id="homeRevisitShortcut" type="button"><span>大切にしたい再訪問</span><strong><span id="homeRevisitCount">0</span><small> か所</small></strong><small>全区域から見る →</small></button>
-</div>
-<label id="homeSearchLabel" class="home-search"><span class="visually-hidden">個人記録を検索</span><input id="homeSearch" type="search" placeholder="区域・再訪問のメモ・部屋番号で探す" autocomplete="off"></label>
-<section id="homePanel-maps" class="kikyo-section" aria-label="使った地図"><h2>使った区域の履歴 <span id="homeMapCount">0</span></h2>
-<div class="home-map-heading"><p class="home-help">最近開いた順。訪問記録を整理しても、この履歴は残ります。</p><button id="homeMapEdit" type="button" hidden>履歴を編集</button></div>
-<div id="homeMaps"></div><button id="homeMapClear" class="home-map-clear" type="button" hidden>使った地図の履歴をすべて削除</button>
-</section>
-<section id="homePanel-revisits" class="kikyo-section" aria-label="再訪問"><h2>再訪問</h2><div id="homeRevisits"></div></section>
-<section id="homePanel-service" class="kikyo-section" aria-label="奉仕時間"><h2>奉仕時間</h2>
+<div class="home-record-groups">
+<details id="homePanel-service" class="home-record-group home-record-service">
+<summary class="home-record-summary"><span class="home-record-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="home-record-label"><strong>奉仕時間</strong><small>今月 <span id="homeMinutes">0分</span></small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<div class="home-record-body">
 <label class="home-month">表示する月 <input id="homeMonth" type="month"></label>
-<p id="homeMonthSummary" class="home-month-summary"></p><div id="homeService"></div>
-<details class="records-details"><summary>奉仕時間をリセット</summary>
-<p class="privacy-note">この端末の奉仕時間だけを整理します。</p>
-<button id="homeResetMonth" type="button">表示中の月をリセット</button>
-<button id="homeResetService" type="button">すべての奉仕時間をリセット</button>
-<button id="homeResetTimer" type="button">計測中の時間を0分からやり直す</button>
+<p id="homeMonthSummary" class="home-month-summary"></p>
+<button id="homeServiceAdd" class="home-record-action" type="button">＋ 手動で追加</button>
+<p id="homeServiceStatus" role="status" hidden></p>
+<div id="homeService"></div>
+<details class="records-details home-record-cleanup"><summary>記録の整理</summary>
+<button id="homeResetMonth" type="button">表示中の月の記録を削除</button>
+<button id="homeResetService" type="button">すべての奉仕時間を削除</button>
 </details>
-</section>
-<details class="records-details home-settings"><summary>記録を守る</summary>
+</div>
+</details>
+<details id="homePanel-revisits" class="home-record-group home-record-revisits">
+<summary class="home-record-summary"><span class="home-record-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="home-record-label"><strong>再訪問</strong><small><span id="homeRevisitCount">0</span>か所</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<div class="home-record-body">
+<label class="home-search"><span class="visually-hidden">再訪問を検索</span><input id="homeRevisitSearch" type="search" placeholder="区域・メモ・部屋番号で探す" autocomplete="off"></label>
+<div id="homeRevisits"></div>
+</div>
+</details>
+<details id="homePanel-maps" class="home-record-group home-record-maps">
+<summary class="home-record-summary"><span class="home-record-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-record-label"><strong>使った地図</strong><small><span id="homeMapCount">0</span>区域</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<div class="home-record-body">
+<label class="home-search"><span class="visually-hidden">使った地図を検索</span><input id="homeMapSearch" type="search" placeholder="区域番号・地区名で探す" autocomplete="off"></label>
+<div class="home-map-heading"><button id="homeMapEdit" type="button" hidden>履歴を編集</button></div>
+<div id="homeMaps"></div><button id="homeMapClear" class="home-map-clear" type="button" hidden>使った地図の履歴をすべて削除</button>
+</div>
+</details>
+<details class="home-record-group home-record-backup">
+<summary class="home-record-summary"><span class="home-record-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7zM8 12l3 3 5-6"/></svg></span><span class="home-record-label"><strong>バックアップ・復元</strong></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<div class="home-record-body home-settings">
 <button class="cloud-open" type="button" onclick="PersonalCloud.open()">自動バックアップ・復元カードを確認</button>
-<p class="privacy-note">普段の記録は端末に自動保存し、通信時に本人専用の暗号化バックアップを作成します。個人メモと奉仕時間は同行者には共有しません。記録を守るため、本人専用の復元カードを保管してください。</p>
-<details><summary>ファイルで保存・復元（担当者向け）</summary>
+<p class="privacy-note">記録は端末に保存され、通信時に本人専用の暗号化バックアップを作成します。個人メモと奉仕時間は同行者に共有されません。復元カードは大切に保管してください。</p>
+<details class="records-details"><summary>ファイルで保存・復元（担当者向け）</summary>
 <p class="privacy-note">訪問記録・再訪問・奉仕時間・使った地図は、この端末に保存されます。</p>
-<div id="homeBackupTools"><div class="backup-tools"><button id="backupAll">全記録をバックアップ</button><button id="restoreAll">全記録を復元</button><input id="backupFile" type="file" accept="application/json" hidden><p id="backupStatus">必要なときだけファイルに保存できます。</p></div></div></details><div id="homeSync"></div>
+<div id="homeBackupTools"><div class="backup-tools"><button id="backupAll">全記録をバックアップ</button><button id="restoreAll">全記録を復元</button><input id="backupFile" type="file" accept="application/json" hidden><p id="backupStatus">必要なときだけファイルに保存できます。</p></div></div>
+</details><div id="homeSync"></div>
+</div>
 </details>
+</div>
+<dialog id="homeServiceEditor" aria-labelledby="homeServiceEditorTitle">
+<form id="homeServiceEditorForm">
+<div class="home-editor-title"><h2 id="homeServiceEditorTitle">奉仕時間を編集</h2><button type="button" id="homeServiceEditorClose" aria-label="閉じる">×</button></div>
+<label>日付<input id="homeServiceEditDate" type="date" required></label>
+<div class="home-editor-duration">
+<label>時間<input id="homeServiceEditHours" type="number" inputmode="numeric" min="0" max="24" step="1" required></label>
+<label>分<input id="homeServiceEditMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" required></label>
+</div>
+<p id="homeServiceEditError" role="alert" hidden></p>
+<div class="home-editor-actions"><button id="homeServiceEditDelete" class="home-service-delete" type="button" hidden>削除</button><button id="homeServiceEditCancel" type="button">キャンセル</button><button type="submit" class="home-editor-save">保存</button></div>
+</form>
+</dialog>
 </div>
 </details>
 </div>
@@ -522,7 +596,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <script src="backup-crypto.js?v=20261108-private-backup"></script>
 <script src="app-core.js?v=20261108-private-backup"></script>
 <script src="records.js?v=20261029-record-scope1"></script>
-<script src="personal.js?v=20261228-timer-labels"></script>
+<script src="personal.js?v=20261228-records-editor"></script>
 <script>
 const REQUEST_LEDGER='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
 const TERR_REF = (new URLSearchParams(location.search).get('t')||'home');
