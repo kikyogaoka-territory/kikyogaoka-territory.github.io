@@ -1,7 +1,7 @@
 /* Personal home, one recent-map entry per territory, and deliberate area cleanup. */
 window.Personal = (() => {
   const HISTORY='map-history', HIDDEN='map-history-hidden', disposable=['met','posted','away'];
-  let shared=[], panel='maps', editingMaps=false;
+  let shared=[], editingMaps=false, serviceEditing=null;
   const territoryName=t=>Territory.get(t)?.name||'区域 '+Territory.number(t);
   const known=t=>Territory.resolve(t)!==null;
   function read(key,fallback) {
@@ -137,30 +137,91 @@ window.Personal = (() => {
       text.appendChild(el('small','',note));link.appendChild(text);if(available)link.appendChild(el('span','home-arrow','›'));host.appendChild(link);
     }
   }
+  function serviceTime(ms){const d=new Date(ms);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+  function serviceDetail(x){
+    const source=x.manual?'手動入力':x.edited?'修正済み':serviceTime(x.start)+'〜'+serviceTime(x.end);
+    return source+(x.terr?' · 区域 '+Territory.number(x.terr):'');
+  }
   function renderService() {
     const log=safeRead('svc-log',[]),month=document.getElementById('homeMonth').value||Records.localDay().slice(0,7);
-    const monthly=log.filter(x=>x.date.slice(0,7)===month).sort((a,b)=>b.start-a.start);
+    const monthly=log.filter(x=>x.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start||b.id-a.id);
     const current=log.filter(x=>x.date.slice(0,7)===Records.localDay().slice(0,7));
     document.getElementById('homeMinutes').textContent=duration(current.reduce((sum,x)=>sum+x.min,0));
-    document.getElementById('homeMonthSummary').textContent=new Set(monthly.map(x=>x.date)).size+'日 · 合計 '+duration(monthly.reduce((sum,x)=>sum+x.min,0));
+    document.getElementById('homeMonthSummary').textContent='合計 '+duration(monthly.reduce((sum,x)=>sum+x.min,0));
     const host=document.getElementById('homeService');host.replaceChildren();
-    if(!monthly.length)empty(host,'この月の奉仕時間はまだありません。タイマーの「開始」から記録できます。');
+    if(!monthly.length)empty(host,'この月の奉仕時間はまだありません。');
     for(const x of monthly){
-      const row=el('div','home-service-row');
-      const text=el('span','home-map-text');text.appendChild(el('strong','',Records.displayDate(x.date)));
-      const time=ms=>{const d=new Date(ms);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
-      text.appendChild(el('small','',time(x.start)+'〜'+time(x.end)+(x.terr?' · 区域 '+Territory.number(x.terr):'')));row.appendChild(text);row.appendChild(el('strong','',duration(x.min)));
-      const remove=el('button','home-service-delete','削除');remove.type='button';remove.setAttribute('aria-label',Records.displayDate(x.date)+' '+time(x.start)+'からの奉仕時間を削除');
-      remove.onclick=()=>{
-        if(!confirm(Records.displayDate(x.date)+' '+time(x.start)+'〜'+time(x.end)+'（'+duration(x.min)+'）の奉仕時間を削除しますか？'))return;
-        try{
-          const expected=localStorage.getItem('svc-log'),current=read('svc-log',[]);
-          if(current.filter(v=>v.id===x.id).length!==1)throw Error('記録が更新されています。再読み込みして確認してください。');
-          App.storeBatch({'svc-log':JSON.stringify(current.filter(v=>v.id!==x.id))},{'svc-log':expected});renderService();
-        }catch(e){alert('奉仕時間を削除できませんでした。'+e.message);}
-      };row.appendChild(remove);host.appendChild(row);
+      const row=el('div','home-service-row'),text=el('span','home-map-text');
+      text.appendChild(el('strong','',Records.displayDate(x.date)));
+      text.appendChild(el('small','',serviceDetail(x)));row.appendChild(text);row.appendChild(el('strong','',duration(x.min)));
+      const edit=el('button','home-service-edit','編集');edit.type='button';edit.setAttribute('aria-label',Records.displayDate(x.date)+' '+duration(x.min)+'の奉仕時間を編集');
+      edit.onclick=()=>openServiceEditor(x);row.appendChild(edit);host.appendChild(row);
     }
     paintServiceTimer();
+  }
+  // Manual entries use a local date anchor (not a measured time range).
+  // Edited timer entries keep their original measured timestamps, and only change the report date/minutes.
+  function serviceEditPlan(original,date,hours,minutes){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>Records.localDay())throw Error('今日以前の正しい日付を入力してください。');
+    const anchor=new Date(date+'T00:00:00');
+    if(!Number.isFinite(anchor.getTime())||Records.localDay(anchor.getTime())!==date)throw Error('正しい日付を入力してください。');
+    if(String(hours).trim()===''||String(minutes).trim()==='')throw Error('時間と分を入力してください。');
+    const h=Number(hours),m=Number(minutes),min=h*60+m;
+    if(!Number.isInteger(h)||h<0||h>24||!Number.isInteger(m)||m<0||m>59||min<1||min>1440)throw Error('1分から24時間までの時間を入力してください。');
+    const expected=localStorage.getItem('svc-log'),log=read('svc-log',[]);
+    let entry;
+    if(original){
+      const indexes=log.map((x,i)=>x.id===original.id?i:-1).filter(i=>i>=0);
+      if(indexes.length!==1||JSON.stringify(log[indexes[0]])!==JSON.stringify(original))throw Error('この記録は別の画面で変更されました。閉じてから開き直してください。');
+      const index=indexes[0];
+      entry={...log[index],date,min};
+      if(entry.date!==original.date||entry.min!==original.min)entry.edited=true;
+      if(entry.manual&&entry.date!==original.date){entry.start=anchor.getTime();entry.end=entry.start;}
+      log[index]=entry;
+    }else{
+      let id=Date.now();while(log.some(x=>x.id===id))id++;
+      entry={id,date,start:anchor.getTime(),end:anchor.getTime(),min,terr:null,manual:true};
+      log.push(entry);
+    }
+    return {entry,expected:{'svc-log':expected},changes:{'svc-log':JSON.stringify(log)}};
+  }
+  function serviceEditError(message){
+    const node=document.getElementById('homeServiceEditError');node.textContent=message;node.hidden=!message;
+  }
+  function serviceStatus(message){
+    const node=document.getElementById('homeServiceStatus');node.textContent=message;node.hidden=!message;
+  }
+  function openServiceEditor(original=null){
+    serviceEditing=original?{...original}:null;
+    const dialog=document.getElementById('homeServiceEditor'),today=Records.localDay(),month=document.getElementById('homeMonth').value;
+    const date=document.getElementById('homeServiceEditDate');date.max=today;
+    date.value=original?.date||(month&&month<today.slice(0,7)?month+'-01':today);
+    const min=Math.round(original?.min??0);
+    document.getElementById('homeServiceEditHours').value=Math.floor(min/60);
+    document.getElementById('homeServiceEditMinutes').value=min%60;
+    document.getElementById('homeServiceEditorTitle').textContent=original?'奉仕時間を編集':'奉仕時間を追加';
+    document.getElementById('homeServiceEditDelete').hidden=!original;
+    serviceEditError('');if(!dialog.open)dialog.showModal();
+  }
+  function saveServiceEditor(event){
+    event.preventDefault();
+    try{
+      const plan=serviceEditPlan(serviceEditing,document.getElementById('homeServiceEditDate').value,document.getElementById('homeServiceEditHours').value,document.getElementById('homeServiceEditMinutes').value);
+      const adding=!serviceEditing;
+      App.storeBatch(plan.changes,plan.expected);
+      document.getElementById('homeMonth').value=plan.entry.date.slice(0,7);
+      document.getElementById('homeServiceEditor').close();serviceStatus(adding?'奉仕時間を追加しました。':'奉仕時間を更新しました。');renderService();
+    }catch(e){serviceEditError(e.message);}
+  }
+  function deleteServiceEditor(){
+    const original=serviceEditing;if(!original)return;
+    if(!confirm(Records.displayDate(original.date)+'（'+duration(original.min)+'）の奉仕時間を削除しますか？'))return;
+    try{
+      const expected=localStorage.getItem('svc-log'),log=read('svc-log',[]),matches=log.filter(x=>x.id===original.id);
+      if(matches.length!==1||JSON.stringify(matches[0])!==JSON.stringify(original))throw Error('この記録は別の画面で変更されました。閉じてから開き直してください。');
+      App.storeBatch({'svc-log':JSON.stringify(log.filter(x=>x.id!==original.id))},{'svc-log':expected});
+      document.getElementById('homeServiceEditor').close();serviceStatus('奉仕時間を削除しました。');renderService();
+    }catch(e){serviceEditError(e.message);}
   }
   function paintServiceTimer(){
     const button=document.getElementById('homeServiceToggle'),clock=document.getElementById('homeServiceClock'),resume=document.getElementById('homeActive');
@@ -168,9 +229,10 @@ window.Personal = (() => {
       const active=App.serviceActive();button.disabled=false;button.classList.toggle('running',!!active);
       button.textContent=active?'■ 終了':'▶ 開始';
       clock.textContent=active?'計測中 '+App.serviceElapsed(active.start).padStart(8,'0'):'00:00:00';
+      document.getElementById('homeResetTimer').hidden=!active;
       resume.hidden=!active?.terr;
       if(active?.terr){resume.href=mapLink(active.terr);resume.textContent='区域 '+Territory.number(active.terr)+' の地図に戻る →';}
-    }catch(e){button.disabled=true;clock.textContent='計測中の記録を読み込めませんでした。元の記録は保持しています。';resume.hidden=true;}
+    }catch(e){button.disabled=true;clock.textContent='計測中の記録を読み込めませんでした。元の記録は保持しています。';resume.hidden=true;document.getElementById('homeResetTimer').hidden=true;}
   }
   function toggleService(){
     try{
@@ -207,15 +269,8 @@ window.Personal = (() => {
   }
   function render() {
     if(document.getElementById('personalHome').hidden)return;
-    const query=document.getElementById('homeSearch').value.trim().toLocaleLowerCase(),rows=allRows();
-    renderMaps(rows,query);renderRevisits(rows,query);renderService();
-  }
-  function select(next) {
-    panel=next;
-    for(const key of ['maps','revisits','service'])document.getElementById('homePanel-'+key).hidden=false;
-    document.getElementById('homeSearchLabel').hidden=false;
-    render();
-    document.getElementById('homePanel-'+next).scrollIntoView?.({behavior:'smooth',block:'start'});
+    const rows=allRows(),query=id=>document.getElementById(id).value.trim().toLocaleLowerCase();
+    renderMaps(rows,query('homeMapSearch'));renderRevisits(rows,query('homeRevisitSearch'));renderService();
   }
   function mount() {
     document.body.classList.add('home-view');document.title='わたしの記録 | 桔梗が丘 電子区域地図';
@@ -233,13 +288,17 @@ window.Personal = (() => {
     document.getElementById('homeResetMonth').onclick=()=>requestServiceReset('month');
     document.getElementById('homeResetService').onclick=()=>requestServiceReset('all');
     document.getElementById('homeResetTimer').onclick=()=>requestServiceReset('timer');
-    document.getElementById('homeSearch').oninput=render;
+    document.getElementById('homeMapSearch').oninput=render;
+    document.getElementById('homeRevisitSearch').oninput=render;
+    document.getElementById('homeServiceAdd').onclick=()=>openServiceEditor();
+    document.getElementById('homeServiceEditorForm').onsubmit=saveServiceEditor;
+    const dialog=document.getElementById('homeServiceEditor');
+    document.getElementById('homeServiceEditorClose').onclick=()=>dialog.close();
+    document.getElementById('homeServiceEditCancel').onclick=()=>dialog.close();
+    document.getElementById('homeServiceEditDelete').onclick=deleteServiceEditor;
+    dialog.addEventListener('close',()=>{serviceEditing=null;serviceEditError('');});
     document.getElementById('homeMapEdit').onclick=()=>{editingMaps=!editingMaps;render();};
     document.getElementById('homeMapClear').onclick=requestClearMaps;
-    document.querySelectorAll('[data-home-panel]').forEach(b=>b.onclick=()=>select(b.dataset.homePanel));
-    document.getElementById('homeRevisitShortcut').onclick=()=>select('revisits');
-    document.getElementById('homeServiceShortcut').onclick=()=>select('service');
-    for(const key of ['maps','revisits','service'])document.getElementById('homePanel-'+key).hidden=false;
     render();
     App.feed('apartments','共有の建物・部屋番号',Records.sharedURL,Records.decodeBuildings,data=>{shared=data;render();});
     window.addEventListener('storage',()=>{try{remember();}catch(e){App.notice('地図の履歴を更新できませんでした。元の履歴は保持しています。');}render();});
@@ -249,7 +308,7 @@ window.Personal = (() => {
     try{remember(window.__LMAP && t && known(t)?t:null);}catch(e){App.notice('地図の履歴を保存できませんでした。元の履歴は保持しています。');}
     render();
   }
-  return {serviceResetPlan,requestServiceReset,mount,start,remember,usedMaps,removeMaps,allRows,cleanupPlan,cleanup,requestCleanup,recordLink};
+  return {serviceEditPlan,serviceResetPlan,requestServiceReset,mount,start,remember,usedMaps,removeMaps,allRows,cleanupPlan,cleanup,requestCleanup,recordLink};
 })();
 
 
