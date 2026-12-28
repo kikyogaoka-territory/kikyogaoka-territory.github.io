@@ -1,7 +1,7 @@
 /* Offline UI contains only map metadata and report locations. Visit notes remain in existing local storage. */
 window.Offline=(()=>{
  const QUEUE='offline-report-locations-v1',service='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
- let registration=null,maps=[],mapsLoaded=false,current=null,panel=null,bar=null,busy=false,error='',progress=null;
+ let registration=null,maps=[],mapsLoaded=false,current=null,panel=null,bar=null,home=false,backupWarning=null,busy=false,error='',progress=null;
  const $=id=>document.getElementById(id),online=()=>navigator.onLine!==false;
  function reports(){try{const rows=JSON.parse(localStorage.getItem(QUEUE)||'[]');if(!Array.isArray(rows)||rows.some(r=>!/^T\d{4,}$/.test(r.territory)||!Number.isFinite(r.lat)||!Number.isFinite(r.lng)||typeof r.id!=='string'))throw Error();return rows;}catch{error='報告待ちの位置を読み込めません。保存データを確認してください。';return [];}}
  function request(data,onProgress){return new Promise((resolve,reject)=>{
@@ -19,24 +19,31 @@ window.Offline=(()=>{
   const alerts=[];
   if(pending)alerts.push('共有の未送信 '+pending+'件');
   if(waiting)alerts.push('報告待ち '+waiting+'件');
-  const share=$('syncSummary')?.textContent||'',backup=$('personalCloudStatus')?.textContent||'';
+  const share=$('syncSummary')?.textContent||'';
   if($('syncDetails')?.childElementCount&&share.includes('未確認'))alerts.push('共有情報未確認');
-  if(/別の端末|保存先を確認できません|保存設定を確認できません|準備を確認|確認待ち|保存できませんでした|復元できませんでした/.test(backup))alerts.push('バックアップ要確認');
   if(error&&!busy&&!error.startsWith('報告待ちとして'))alerts.push('保存状態を確認');
   return {text,alerts,connected};
  }
  function renderBar(){
-  if(!bar)return;const state=barState();bar.classList.toggle('is-offline',!state.connected);bar.classList.toggle('has-alert',!!state.alerts.length);
-  $('offlineStatus').textContent=state.text;$('offlineAlerts').hidden=!state.alerts.length;$('offlineAlerts').textContent=state.alerts.join(' · ');
-  if($('offlineShareSection'))$('offlineShareSection').hidden=!$('syncDetails')?.childElementCount;
+  const state=barState();
+  if(bar){bar.classList.toggle('is-offline',!state.connected);bar.classList.toggle('has-alert',!!state.alerts.length);
+   $('offlineStatus').textContent=state.text;$('offlineAlerts').hidden=!state.alerts.length;$('offlineAlerts').textContent=state.alerts.join(' · ');}
+  if(home&&$('homeSavedMapCount')){
+   const count=mapsLoaded?'保存した地図 '+maps.length+'件':error?'保存状態を確認できません':'保存状態を確認中…';
+   const waiting=reports().length;
+   $('homeSavedMapCount').textContent=(state.connected?'':'通信なし · ')+count+(waiting?' · 報告待ち '+waiting+'件':'');
+  }
+  const backup=$('personalCloudStatus')?.textContent||'';
+  if(backupWarning)backupWarning.hidden=!/別の端末|保存先を確認できません|保存設定を確認できません|準備を確認|確認待ち|保存できませんでした|復元できませんでした/.test(backup);
+  if($('offlineShareSection'))$('offlineShareSection').hidden=!current||!$('syncDetails')?.childElementCount;
   if($('offlineConnection'))$('offlineConnection').textContent=state.connected?'通信あり（端末の状態）':'通信なし · 保存済みの地図を利用できます';
  }
- function render(){if(!bar)return;renderBar();
+ function render(){renderBar();
   if(!panel)return;const m=saved();$('offlineCurrent').textContent=current?'区域 '+Territory.number(current.id)+' '+current.name:'区域ごとの地図を保存できます。';
   $('offlineSave').hidden=!current;$('offlineSave').disabled=busy||!online()||!registration||!mapsLoaded;$('offlineSave').textContent=busy?'地図を保存中…':m?'この地図を更新する':'この地図を端末に保存';
-  $('offlineChoose').hidden=!!current||!online();
+  $('offlineChoose').hidden=!!current||!online();$('offlineSaveSection').hidden=!current;$('offlineNewMap').hidden=!!current||!online();$('offlineListMessage').textContent=!current?error:'';
   $('offlineMessage').textContent=error||(!mapsLoaded?'保存状態を確認しています。':m?'保存済み · '+new Date(m.savedAt).toLocaleString('ja-JP')+'（保存した範囲・細かさで利用できます）':current?(online()?'未保存です。通信があるうちに保存してください。':'この地図は未保存です。通信が戻ってから保存してください。'):online()?'「区域を選ぶ」で個別の区域地図を開き、保存してください。':'下の保存済み地図から区域を選んでください。');
-  $('offlineSaveNote').textContent=current?'保存すると、区域とその周辺の地図を通信なしで表示できます。':'S-54の全体図ではなく、個別の区域地図（S-12）を保存します。';
+  $('offlineSaveNote').textContent=current?'保存すると、区域とその周辺の地図を通信なしで表示できます。':'';
   $('offlineProgress').hidden=!progress;if(progress){$('offlineProgress').max=progress.total;$('offlineProgress').value=progress.done;$('offlineMessage').textContent='地図を保存中 '+Math.floor(progress.done/progress.total*100)+'%（'+progress.done+' / '+progress.total+'）。この画面を開いたままお待ちください。';}
   const list=$('offlineMaps');list.replaceChildren();for(const row of maps){const li=document.createElement('li'),a=document.createElement('a');a.className='offline-link';a.href='?t='+encodeURIComponent(row.id);a.textContent=Territory.number(row.id)+' '+row.name;li.appendChild(a);const small=document.createElement('small');small.textContent='保存 '+new Date(row.savedAt).toLocaleString('ja-JP');li.appendChild(small);const remove=document.createElement('button');remove.textContent='保存した地図を削除';remove.disabled=busy;remove.onclick=async()=>{if(!confirm('この地図のオフライン保存を削除しますか？訪問記録は残ります。'))return;try{await request({type:'DELETE',id:row.id});await refresh();}catch(e){error=e.message;render();}};li.appendChild(remove);list.appendChild(li);}
   if(!maps.length)list.textContent=mapsLoaded?'保存した地図はまだありません。':'保存した地図を確認中です。';
@@ -48,20 +55,28 @@ window.Offline=(()=>{
  async function save(){if(busy||!current||!online())return;busy=true;error='';progress={done:0,total:1};render();try{await request({type:'SAVE',id:current.id,name:current.name,boundary:current.boundary},p=>{progress=p;render();});try{await navigator.storage?.persist?.();}catch{}await refresh();}catch(e){error=e.message;}finally{busy=false;progress=null;render();}}
  function open(){if(!panel)return;render();if(!panel.open){if(panel.showModal)panel.showModal();else panel.setAttribute('open','');}}
  async function mount(){
-  const ref=new URLSearchParams(location.search).get('t');current=Territory.get(ref);
-  bar=document.createElement('div');bar.className='offline-bar';bar.innerHTML='<div class="offline-bar-state"><span id="offlineStatus" role="status"></span><span id="offlineAlerts" role="status" hidden></span></div><button type="button" id="offlineOpen" aria-haspopup="dialog">オフライン利用</button>';document.querySelector('header').after(bar);
+  const ref=new URLSearchParams(location.search).get('t');current=Territory.get(ref);home=!ref||ref==='home';
+  if(current){bar=document.createElement('div');bar.className='offline-bar';bar.innerHTML='<div class="offline-bar-state"><span id="offlineStatus" role="status"></span><span id="offlineAlerts" role="status" hidden></span></div><button type="button" id="offlineOpen" aria-haspopup="dialog">オフライン利用</button>';document.querySelector('header').after(bar);}
   panel=document.createElement('dialog');panel.id='offlinePanel';panel.setAttribute('aria-labelledby','offlineTitle');
-  panel.innerHTML='<div class="offline-heading"><h2 id="offlineTitle">オフライン利用</h2><button id="offlineClose" aria-label="閉じる" type="button">×</button></div><p id="offlineConnection" class="offline-connection" role="status"></p><section class="offline-section"><h3>地図を保存する</h3><p id="offlineCurrent" class="offline-current"></p><p id="offlineSaveNote"></p><button id="offlineSave" class="offline-primary" type="button">この地図を端末に保存</button><a id="offlineChoose" class="offline-link offline-primary" href="?t=all&amp;list=1">区域を選ぶ</a><progress id="offlineProgress" class="offline-progress" hidden></progress><p id="offlineMessage" role="status"></p></section><section class="offline-section"><h3>保存した地図</h3><p class="offline-help">通信がなくても、ここから保存した地図を開けます。</p><ul id="offlineMaps"></ul></section><section class="offline-section"><h3>自分の記録の保存</h3><p>訪問記録・メモ・奉仕時間は、この端末に保存します。自動バックアップは通信がある時に行います。</p><div id="offlineBackupHost"></div><button id="offlineBackupOpen" type="button">バックアップ・復元を確認</button></section><section class="offline-section" id="offlineShareSection" hidden><h3>共有情報</h3><p class="offline-stale">通信がない間は「訪問しない」の位置や共有の建物の最新情報を確認できません。</p><div id="offlineShareHost"></div></section><section id="offlineReportsSection" class="offline-section" hidden><h3>報告待ちの位置</h3><p>通信が戻ったら報告フォームを開き、日付・住所を入力して送信してください。送信後にこの一覧から削除できます。</p><ul id="offlineReports"></ul></section><details class="offline-help-details"><summary>オフライン利用の注意点</summary><p>この端末・ブラウザで使えます。ブラウザの保存データを消すと地図も消えます。Googleマップの経路案内と報告フォームの送信には通信が必要です。</p></details>';document.body.appendChild(panel);
+  panel.innerHTML='<div class="offline-heading"><h2 id="offlineTitle">オフライン利用</h2><button id="offlineClose" aria-label="閉じる" type="button">×</button></div><p id="offlineConnection" class="offline-connection" role="status"></p><section id="offlineSaveSection" class="offline-section"><h3>地図を保存する</h3><p id="offlineCurrent" class="offline-current"></p><p id="offlineSaveNote"></p><button id="offlineSave" class="offline-primary" type="button">この地図を端末に保存</button><progress id="offlineProgress" class="offline-progress" hidden></progress><p id="offlineMessage" role="status"></p></section><section class="offline-section"><h3>保存した地図</h3><p class="offline-help">通信がなくても、ここから保存した地図を開けます。</p><p id="offlineListMessage" role="status"></p><ul id="offlineMaps"></ul><div id="offlineNewMap"><p class="offline-help">新しく保存するには、個別の区域地図を開き「オフライン利用」から保存します。</p><a id="offlineChoose" class="offline-link" href="?t=all&amp;list=1">区域を選ぶ</a></div></section><section class="offline-section" id="offlineShareSection" hidden><h3>共有情報</h3><p class="offline-stale">通信がない間は「訪問しない」の位置や共有の建物の最新情報を確認できません。</p><div id="offlineShareHost"></div></section><section id="offlineReportsSection" class="offline-section" hidden><h3>報告待ちの位置</h3><p>通信が戻ったら報告フォームを開き、日付・住所を入力して送信してください。送信後にこの一覧から削除できます。</p><ul id="offlineReports"></ul></section><details class="offline-help-details"><summary>オフライン利用の注意点</summary><p>この端末・ブラウザで使えます。ブラウザの保存データを消すと地図も消えます。Googleマップの経路案内と報告フォームの送信には通信が必要です。</p></details>';document.body.appendChild(panel);
   const backup=$('personalCloudStatus'),sync=document.querySelector('.sync-panel');
-  if(backup)$('offlineBackupHost').appendChild(backup);
-  if(sync)$('offlineShareHost').appendChild(sync);
+  if(home&&backup)$('homeBackupStatusHost').appendChild(backup);
+  if(current&&sync)$('offlineShareHost').appendChild(sync);
+  if(!current&&!home&&sync)sync.hidden=true;
+  $('offlineTitle').textContent=current?'オフライン利用':'オフライン保存済みの地図';
+  backupWarning=document.createElement('div');backupWarning.className='backup-warning';backupWarning.hidden=true;
+  backupWarning.innerHTML='<span role="status">記録のバックアップに確認が必要です。</span><button type="button" id="backupWarningOpen">確認する</button>';
+  document.querySelector('header').after(backupWarning);
+  $('backupWarningOpen').onclick=()=>window.PersonalCloud?.open();
   if(typeof MutationObserver!=='undefined'){
    const observer=new MutationObserver(renderBar);if(backup)observer.observe(backup,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});if(sync)observer.observe(sync,{childList:true,characterData:true,subtree:true});
   }
-  $('offlineOpen').onclick=open;$('offlineClose').onclick=close;$('offlineSave').onclick=save;$('offlineBackupOpen').onclick=()=>{close();window.PersonalCloud?.open();};
+  if(current)$('offlineOpen').onclick=open;
+  if(home&&$('homeSavedMaps')){$('homeSavedMaps').onclick=open;if(!online())$('homeMenuMaps').open=true;}
+  $('offlineClose').onclick=close;$('offlineSave').onclick=save;
   document.addEventListener('click',e=>{const a=e.target.closest?.('a');if(!a||online()||!current)return;let u;try{u=new URL(a.href,location.href);}catch{return;}if(u.origin!==new URL(service).origin||u.pathname!=='/report')return;e.preventDefault();e.stopImmediatePropagation();try{const lat=Number(u.searchParams.get('lat')),lng=Number(u.searchParams.get('lng'));if(!Number.isFinite(lat)||!Number.isFinite(lng))throw Error();const rows=reports();if(!rows.some(r=>r.territory===current.id&&Math.abs(r.lat-lat)<.00001&&Math.abs(r.lng-lng)<.00001))rows.push({id:crypto.randomUUID(),territory:current.id,lat,lng,created:Date.now()});localStorage.setItem(QUEUE,JSON.stringify(rows));error='報告待ちとして位置を端末に保存しました。通信復帰後、報告フォームから送信してください。';open();}catch{error='報告待ちを保存できませんでした。端末の空き容量を確認してください。';open();}},true);
   window.addEventListener('inline-share-status',render);window.addEventListener('storage',render);
-  window.addEventListener('online',()=>{error='';constrain();render();if(registration)refresh().catch(e=>{error=e.message;render();});});window.addEventListener('offline',()=>{constrain();render();});render();
+  window.addEventListener('online',()=>{error='';constrain();render();if(registration)refresh().catch(e=>{error=e.message;render();});});window.addEventListener('offline',()=>{if(home)$('homeMenuMaps').open=true;constrain();render();});render();
   if(!('serviceWorker' in navigator)||!window.isSecureContext){error='このブラウザでは地図のオフライン保存に対応していません。';render();return;}
   try{await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});registration=await navigator.serviceWorker.ready;await refresh();}catch{error='オフラインの準備ができませんでした。通信を確認し、再読み込みしてください。';render();}
  }

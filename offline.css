@@ -33,3 +33,14 @@
 #offlinePanel summary{cursor:pointer}
 #offlinePanel [hidden],.offline-bar [hidden]{display:none!important}
 @media(max-width:350px){.offline-bar{padding:3px 8px;gap:6px}.offline-bar button{font-size:13px;padding:7px 9px}#offlinePanel{padding:0 13px 15px}}
+
+/* The saved-map entry belongs to the home map menu; normal backup status belongs to personal records. */
+#homeSavedMaps{width:100%;font:inherit;text-align:left;cursor:pointer}
+#homeBackupStatusHost .personal-save-status{border-radius:9px;margin:0 0 10px;font-size:14px}
+#notice>.personal-save-status{display:none}
+#notice>.sync-panel[hidden]{display:none!important}
+.backup-warning{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;background:#fff4dd;color:#80551b;padding:4px 12px;font-size:13px;font-weight:600}
+.backup-warning[hidden]{display:none!important}
+.backup-warning button{border:1px solid #d9bc86;color:#80551b;background:white;border-radius:9px;padding:7px 12px;min-height:44px;flex:0 0 auto;font:inherit;cursor:pointer}
+#offlineListMessage:empty{display:none}
+#offlineNewMap{margin-top:12px}
