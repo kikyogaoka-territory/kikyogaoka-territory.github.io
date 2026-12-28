@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="app-icon.svg?v=20261107-mascot">
 <meta name="theme-color" content="#7060aa">
 <title>桔梗が丘 電子区域地図</title>
-<link rel="stylesheet" href="offline.css?v=20261228-offline-ui">
+<link rel="stylesheet" href="offline.css?v=20261228-offline-scope">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <style>
 :root{
@@ -376,7 +376,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </section>
 <div class="home-menu" aria-label="ホームメニュー">
 <details class="home-section" id="homeMenuMaps">
-<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>割り当て・全体図・区域地図・QRコード</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
+<summary class="home-section-summary"><span class="home-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="home-section-label"><strong>地図</strong><small>割り当て・全体図・区域地図・保存済み地図</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
 <div class="home-section-body">
 <details class="home-assigned" id="homeAssignedMaps">
 <summary class="home-map-link"><span><strong>割り当てられた地図</strong><small>個人用・グループ用の区域</small></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
@@ -384,6 +384,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </details>
 <a class="home-map-link" href="?t=all"><span><strong>会衆の区域割り当て（S-54）</strong><small>会衆全体の区域を地図で見る</small></span><span aria-hidden="true">›</span></a>
 <a class="home-map-link" href="?t=all&amp;list=1"><span><strong>区域地図のカード（S-12）</strong><small>番号や地区名から区域を選ぶ</small></span><span aria-hidden="true">›</span></a>
+<button id="homeSavedMaps" class="home-map-link" type="button" aria-haspopup="dialog"><span><strong>オフライン保存済みの地図</strong><small id="homeSavedMapCount">保存状態を確認中…</small></span><span aria-hidden="true">›</span></button>
 <section class="home-qr-entry" aria-label="QRコードから区域を開く">
 <button id="homeQR" type="button" onclick="QRReader.open()">▦ QRコードを読む</button>
 <p>区域・同行者の共有を、このアプリ内で開きます。</p>
@@ -441,6 +442,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <details class="home-record-group home-record-backup">
 <summary class="home-record-summary"><span class="home-record-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7v5c0 5 4 8 9 10 5-2 9-5 9-10V7zM8 12l3 3 5-6"/></svg></span><span class="home-record-label"><strong>バックアップ・復元</strong></span><span class="home-section-chevron" aria-hidden="true"></span></summary>
 <div class="home-record-body home-settings">
+<div id="homeBackupStatusHost"></div>
 <button class="cloud-open" type="button" onclick="PersonalCloud.open()">自動バックアップ・復元カードを確認</button>
 <p class="privacy-note">記録は端末に保存され、通信時に本人専用の暗号化バックアップを作成します。個人メモと奉仕時間は同行者に共有されません。復元カードは大切に保管してください。</p>
 <details class="records-details"><summary>ファイルで保存・復元（担当者向け）</summary>
@@ -632,7 +634,7 @@ if(ISHOME){
   Personal.mount();
   document.title='ホーム | 桔梗が丘 電子区域地図';
   const status=document.getElementById('personalCloudStatus');
-  if(status)document.querySelector('.home-menu').after(status);
+  if(status)document.getElementById('homeBackupStatusHost').appendChild(status);
   if(new URLSearchParams(location.search).get('schedulePreview')==='1')document.getElementById('homeMenuSchedule').open=true;
 } else if(ISALL){ buildOverview(); } else { buildTerritory(); }
 
@@ -1155,7 +1157,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 </script>
 
 <script src="offline-core.js?v=20261019-offline1"></script>
-<script src="offline.js?v=20261228-offline-ui"></script>
+<script src="offline.js?v=20261228-offline-scope"></script>
 <dialog id="qrReader" aria-labelledby="qrReaderTitle">
 <div class="qr-heading"><h2 id="qrReaderTitle">QRコードを読む</h2><button id="qrClose" type="button" aria-label="QR読み取りを閉じる">×</button></div>
 <p id="qrStatus" role="status">QRコードをカメラに映してください。</p>
