@@ -19,7 +19,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "中村 嘉孝",
+      "leader": "木牧 重行",
       "place": "名張市役所"
     },
     {
@@ -133,7 +133,7 @@ window.SERVICE_PLAN = {
       "time": "16:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "中村 嘉孝",
+      "leader": "浪越 壮太郎",
       "place": "名張市役所"
     },
     {
@@ -200,7 +200,7 @@ window.SERVICE_PLAN = {
       "time": "10:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "中村 嘉孝",
+      "leader": "坂井 和友",
       "place": "英心高校裏公園"
     },
     {
@@ -321,7 +321,7 @@ window.SERVICE_PLAN = {
       "time": "17:00",
       "kind": "service",
       "title": "会衆の伝道",
-      "leader": "中村 嘉孝",
+      "leader": "改田 啓太郎",
       "place": "名張市役所",
       "note": "巡回訪問の日程確定後に調整する場合があります。"
     },
