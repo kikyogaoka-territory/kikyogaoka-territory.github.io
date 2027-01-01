@@ -13,6 +13,7 @@ const startOfWeek=d=>add(d,-(new Date(d+'T00:00:00Z').getUTCDay()+6)%7);
 const day=d=>{const x=new Date(d+'T00:00:00Z');return (x.getUTCMonth()+1)+'月'+x.getUTCDate()+'日（'+'日月火水木金土'[x.getUTCDay()]+'）';};
 const short=d=>{const x=new Date(d+'T00:00:00Z');return (x.getUTCMonth()+1)+'/'+x.getUTCDate();};
 const lessonUrl=n=>WOL+(n==='A'?'1102023316':String(1102023300+Number(n)));
+const workbookUrl=ref=>String(ref).startsWith('https://www.jw.org/ja/')?ref:WOL+ref;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(text,url)=>{const a=el('a',text,'plan-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
 // Search by official venue name; use no inferred coordinates.
@@ -55,6 +56,7 @@ function service(){
  if(past.length){const detail=el('details',null,'plan-past');detail.append(el('summary','過去の予定（'+past.length+'件）'),listOf(past));body.append(detail);}
  if(future.length)body.append(listOf(future));
  if(!events.length)body.append(el('p','この月の詳しい予定は追ってお知らせします。','plan-note'));
+ if(events.length&&plan.coverageEnd?.startsWith(monthKey)&&add(plan.coverageEnd,1).startsWith(monthKey))body.append(el('p','この月は'+short(plan.coverageEnd)+'まで掲載しています。以降は追ってお知らせします。','plan-note'));
  if(month===4)body.append(el('p','4月から土曜は17:00開始。巡回訪問の日程確定後に予定を調整します。','plan-note'));
  body.append(el('p','会衆の伝道には，どのグループの人も参加できます。グループの伝道は，各グループの予定表をご覧ください。','plan-note'));
 }
@@ -66,7 +68,7 @@ function week(){
  const w=plan.weeks[weekIndex];
  if(!w){body.append(el('p','今週の取り組みは追ってお知らせします。','plan-note'));return;}
  const card=el('article',null,'plan-card');
- card.append(el('p',(weekIndex===active?'今週　':'')+day(weekStart(w))+'〜'+short(add(weekStart(w),6)),'plan-note'),el('h3',w.title),el('p',w.action),el('h4','「伝道を楽しもう」の場面'),el('p',w.scene),el('h4','考えてみよう'),el('p',w.question,'plan-question'),link(w.lesson==='A'?'人愛 付録Aを読む':'人愛 レッスン'+w.lesson+'を読む',lessonUrl(w.lesson)),link(w.lesson==='A'?'記念式の時期に読む聖句':'集会ワークブック',WOL+w.workbook));
+ card.append(el('p',(weekIndex===active?'今週　':'')+day(weekStart(w))+'〜'+short(add(weekStart(w),6)),'plan-note'),el('h3',w.title),el('p',w.action),el('h4','「伝道を楽しもう」の場面'),el('p',w.scene),el('h4','考えてみよう'),el('p',w.question,'plan-question'),link(w.lesson==='A'?'人愛 付録Aを読む':'人愛 レッスン'+w.lesson+'を読む',lessonUrl(w.lesson)),link(w.lesson==='A'?'記念式の時期に読む聖句':'集会ワークブック',workbookUrl(w.workbook)));
  body.append(card);
 }
 function monthly(){
@@ -77,9 +79,9 @@ function monthly(){
  const card=el('article',null,'plan-card');card.append(el('h3',m.title));
  const ul=el('ul');
  m.points.forEach(p=>{const li=el('li');li.append(el('div',p.title+'：'+p.action),link('人愛 レッスン'+p.lesson,lessonUrl(p.lesson)));ul.append(li);});card.append(ul);
- if(m.life)card.append(el('h4','生活のパート'),link(m.life[0]+'（'+m.life[2]+'の集会）',WOL+m.life[1]));
+ if(m.life)card.append(el('h4','生活のパート'),link(m.life[0]+'（'+m.life[2]+'の集会）',workbookUrl(m.life[1])));
  card.append(el('h4','関連動画'));
- m.videos.forEach(([name,id])=>card.append(link(name+'（掲載ページ）',String(id).length>3?WOL+id:lessonUrl(id))));
+ m.videos.forEach(([name,id])=>card.append(link(name+'（掲載ページ）',String(id).length>3?workbookUrl(id):lessonUrl(id))));
  card.append(el('h4','参考聖句'),el('p',m.scripture));body.append(card);
 }
 function annual(){
