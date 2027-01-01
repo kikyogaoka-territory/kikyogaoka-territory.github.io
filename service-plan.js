@@ -17,7 +17,7 @@ const workbookUrl=ref=>String(ref).startsWith('https://www.jw.org/ja/')?ref:WOL+
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(text,url)=>{const a=el('a',text,'plan-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
 // Search by official venue name; use no inferred coordinates.
-const maps=place=>link('集合場所を開く','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('三重県名張市 '+(place==='王国会館'?'桔梗が丘 王国会館':place)));
+const maps=(place,label='集合場所を開く')=>link(label,'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('三重県名張市 '+(place==='王国会館'?'桔梗が丘 王国会館':place)));
 const button=(label,click)=>{const b=el('button',label);b.type='button';b.addEventListener('click',click);return b;};
 const now=()=>Date.now(), today=()=>key(now());
 const coverageMonth=()=>Math.min(12,Math.max(1,Number(today().slice(0,4))<plan.year?1:Number(today().slice(0,4))>plan.year?12:Number(today().slice(5,7))));
@@ -43,7 +43,8 @@ function eventRow(e){
  li.append(date,el('strong',e.title));
  if(e.place||e.leader)li.append(el('div',[e.place,e.leader?'司会　'+e.leader:''].filter(Boolean).join('　｜　'),'plan-meta'));
  if(e.note)li.append(el('p',e.note,'plan-note'));
- if(e.place)li.append(maps(e.place));return li;
+ if(e.mapPlaces) e.mapPlaces.forEach(place=>li.append(maps(place,place+'の地図を開く')));
+ else if(e.place)li.append(maps(e.place));return li;
 }
 function listOf(events){const ul=el('ul',null,'plan-list');events.forEach(e=>ul.append(eventRow(e)));return ul;}
 function service(){
