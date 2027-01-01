@@ -634,7 +634,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <script src="app-core.js?v=20261108-private-backup"></script>
 <script src="records.js?v=20261029-record-scope1"></script>
 <script src="personal.js?v=20261228-records-editor"></script>
-<script src="progress.js?v=20270101-progress"></script>
+<script src="progress.js?v=20270101-progress-labels"></script>
 <script>
 const REQUEST_LEDGER='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
 const TERR_REF = (new URLSearchParams(location.search).get('t')||'home');
@@ -693,7 +693,7 @@ function buildOverview(){
   }
   // 各区域の境界＋丸数字ラベル
   const T = window.TERRITORIES || {};
-  const polygons = new Map(), territoryLayer = L.layerGroup().addTo(map);
+  const polygons = new Map(), progressLabels = new Map(), territoryLayer = L.layerGroup().addTo(map);
   Object.keys(T).forEach(function(num){
     const t = T[num],display=Territory.number(num),wide=display.length>3;
     if(!t.boundary || !t.boundary.length) return;
@@ -705,6 +705,7 @@ function buildOverview(){
     t.boundary.forEach(function(c){ la+=c[0]; lo+=c[1]; });
     la/=t.boundary.length; lo/=t.boundary.length;
     const label = L.marker([la,lo],{icon:L.divIcon({className:"",html:'<div class="terr-label'+(wide?' terr-label-wide':'')+'">'+App.escape(display)+'</div>',iconSize:[wide?68:30,30],iconAnchor:[wide?34:15,15]})}).addTo(territoryLayer);
+    progressLabels.set(num,label);
     label.on('click',function(){ selectTerritory(num); });
     bounds = bounds ? bounds.extend(p.getBounds()) : p.getBounds();
   });
@@ -744,7 +745,7 @@ function buildOverview(){
     control.addTo(map);
   }
 
-  progressMap=CongregationProgress.mountMap(map,polygons,{showTerritories:()=>showTerritories(),isBoundaryOnly:()=>boundaryOnly});
+  progressMap=CongregationProgress.mountMap(map,polygons,{labels:progressLabels,showTerritories:()=>showTerritories(),isBoundaryOnly:()=>boundaryOnly});
 
   // 公開区域の検索と一覧はホームのS-12入口からのみ表示する。
   // 地図上の区域選択は従来どおり。個人の貸出記録は非公開の台帳で管理する。

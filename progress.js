@@ -3,7 +3,7 @@ window.CongregationProgress = (() => {
   const statuses = [
     {id:'completed', label:'完了', color:'#397357', fill:'#80b69a'},
     {id:'in_progress', label:'奉仕中', color:'#94611c', fill:'#e9c480'},
-    {id:'not_started', label:'これから', color:'#6a6474', fill:'#c9c5d1'},
+    {id:'not_started', label:'これから', color:'#42668b', fill:'#b0cce6'},
     {id:'unknown', label:'未確認', color:'#777b82', fill:'#e0e2e5'}
   ];
   const find = id => statuses.find(s=>s.id===id)||statuses[3];
@@ -127,7 +127,7 @@ window.CongregationProgress = (() => {
     byId('homeProgress').addEventListener('click',()=>{dialog.showModal();dialog.scrollTop=0;});
     load().then(renderHome);
   }
-  function mountMap(map,polygons,{showTerritories,isBoundaryOnly}){
+  function mountMap(map,polygons,{labels=new Map(),showTerritories,isBoundaryOnly}){
     let active=false, model=null;
     const control=L.control({position:'topleft'});
     const normal={color:'#d9333f',weight:2.5,fillColor:'#d9333f',fillOpacity:.28,dashArray:null};
@@ -139,8 +139,16 @@ window.CongregationProgress = (() => {
     function update(){
       button.setAttribute('aria-pressed',String(active));legend.hidden=!active;
       for(const [id,polygon] of polygons){
-        if(!active){polygon.setStyle(normal);continue;}
+        const marker=labels.get(id)?.getElement();
+        const badge=marker?.querySelector('.terr-label');
+        if(!active){
+          polygon.setStyle(normal);
+          if(badge)badge.style.removeProperty('background');
+          if(marker)marker.removeAttribute('aria-label');
+          continue;
+        }
         const s=find(model?.rows.get(id));polygon.setStyle({color:s.color,fillColor:s.fill,fillOpacity:.65,weight:2.5,dashArray:s.id==='unknown'?'5 5':null});
+        if(badge){badge.style.background=s.color;marker.setAttribute('aria-label',badge.textContent+'：'+s.label);}
       }
       if(active&&model){
         msg.textContent=model.available?model.year+'奉仕年度・'+model.asOf.replace(/-/g,'/')+' 集計':model.reason+'（灰色は未確認）';
