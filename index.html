@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#7060aa">
 <title>桔梗が丘 電子区域地図</title>
 <link rel="stylesheet" href="offline.css?v=20261228-offline-scope">
-<link rel="stylesheet" href="progress.css?v=20270101-progress">
+<link rel="stylesheet" href="progress.css?v=20270101-progress-separate">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <style>
 :root{
@@ -477,12 +477,16 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <p id="homeServiceMessage" role="status"></p>
 <a id="homeActive" class="home-active" hidden></a>
 </section>
-<button id="homeProgress" class="progress-home" type="button" aria-haspopup="dialog">
-<span class="progress-home-heading"><strong>会衆の区域の状況</strong><span aria-hidden="true">›</span></span>
+<section class="progress-home" aria-labelledby="homeProgressTitle">
+<h2 id="homeProgressTitle">会衆の区域の状況</h2>
+<button id="homeProgress" class="progress-home-graph" type="button" aria-haspopup="dialog">
+<span class="progress-home-heading"><strong>奉仕の進捗グラフ</strong><span aria-hidden="true">›</span></span>
 <span class="progress-home-subtitle" id="homeProgressSubtitle">奉仕年度の進捗</span>
 <span class="progress-home-bottom"><strong id="homeProgressNumber">—</strong><small id="homeProgressDetail">集計を確認中…</small></span>
 <span class="progress-meter" id="homeProgressMeter" hidden><span id="homeProgressFill"></span></span>
 </button>
+<a id="homeProgressMap" class="progress-home-map" href="?t=progress"><strong>奉仕の進捗マップ</strong><span aria-hidden="true">›</span></a>
+</section>
 </div>
 <dialog id="progressDialog" aria-labelledby="progressTitle">
 <div class="progress-dialog-header"><h2 id="progressTitle">会衆の区域の状況</h2><form method="dialog"><button aria-label="閉じる">×</button></form></div>
@@ -497,7 +501,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </section>
 <section class="progress-panel"><h3>奉仕年度の進捗推移</h3><div id="progressTrend"><p class="progress-empty">集計を確認中…</p></div></section>
 <section class="progress-panel"><h3>月ごとに完了した区域</h3><div id="progressMonthly"><p class="progress-empty">集計を確認中…</p></div></section>
-<a class="progress-map-link" href="?t=all&amp;progress=1">地図で進捗を見る（S-54）</a>
+<a class="progress-map-link" href="?t=progress">奉仕の進捗マップを見る</a>
 </dialog>
 <div class="kikyo-links"><a id="congregationSite" class="congregation-site" href="https://sites.google.com/view/kikyogaoka/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">桔梗が丘会衆サイト <span aria-hidden="true">↗</span><span class="visually-hidden">（別タブで開きます）</span></a>
 </div>
@@ -582,10 +586,10 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <dialog id="ovSelect" aria-labelledby="ovSelectTitle">
 <h2 id="ovSelectTitle"></h2>
 <p id="ovProgressStatus" hidden></p>
-<p>地図を開いて区域を確認できます。使用申請と割り当て状況の確認は準備中です。</p>
+<p id="ovNormalNote">地図を開いて区域を確認できます。使用申請と割り当て状況の確認は準備中です。</p>
 <div class="ov-select-actions">
 <a id="ovOpen" href="#">地図を開く</a>
-<button type="button" disabled>使用を申請する（準備中）</button>
+<button id="ovRequest" type="button" disabled>使用を申請する（準備中）</button>
 <button id="ovLocate" type="button">全体図で位置を見る</button>
 <button id="ovSelectClose" type="button" autofocus>戻る</button>
 </div>
@@ -634,12 +638,14 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <script src="app-core.js?v=20261108-private-backup"></script>
 <script src="records.js?v=20261029-record-scope1"></script>
 <script src="personal.js?v=20261228-records-editor"></script>
-<script src="progress.js?v=20270101-progress-labels"></script>
+<script src="progress.js?v=20270101-progress-separate"></script>
 <script>
 const REQUEST_LEDGER='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
 const TERR_REF = (new URLSearchParams(location.search).get('t')||'home');
 const TPARAM = Territory.resolve(TERR_REF)||TERR_REF;
-const ISALL = (TPARAM === 'all');
+// The old ?t=all&progress=1 link remains a direct route to the separate map.
+const ISPROGRESS = TPARAM === 'progress' || (TPARAM === 'all' && new URLSearchParams(location.search).get('progress') === '1');
+const ISALL = TPARAM === 'all' || ISPROGRESS;
 const ISHOME = (TPARAM === 'home');
 
 const STATUSES = {
@@ -661,14 +667,15 @@ if(ISHOME){
   const status=document.getElementById('personalCloudStatus');
   if(status)document.getElementById('homeBackupStatusHost').appendChild(status);
   if(new URLSearchParams(location.search).get('schedulePreview')==='1')document.getElementById('homeMenuSchedule').open=true;
-} else if(ISALL){ buildOverview(); } else { buildTerritory(); }
+} else if(ISALL){ buildOverview(ISPROGRESS); } else { buildTerritory(); }
 
 // ====== 全体図ビュー ======
-function buildOverview(){
+function buildOverview(progressView=false){
   document.body.classList.add('overview-view');
-  document.title = "会衆の区域割り当て（S-54） | 桔梗が丘会衆";
-  document.querySelector('header .no').textContent = "S-54";
-  document.querySelector('header .name').textContent = "会衆の区域割り当て";
+  if(progressView)document.body.classList.add('progress-view');
+  document.title = (progressView?"奉仕の進捗マップ":"会衆の区域割り当て（S-54）")+" | 桔梗が丘会衆";
+  document.querySelector('header .no').textContent = progressView?"進捗":"S-54";
+  document.querySelector('header .name').textContent = progressView?"奉仕の進捗マップ":"会衆の区域割り当て";
   document.getElementById('count').style.display = 'none';
   // 区域作業用のUIは隠す
   document.querySelector('.toolbar').style.display = 'none';
@@ -713,8 +720,8 @@ function buildOverview(){
   setTimeout(function(){ map.invalidateSize(); }, 300);
 
   // S-54は地図のみ。会衆全体の境界線と各区域の表示を切り替える。
-  let boundaryOnly=false, boundaryButton=null, progressMap=null, showTerritories=()=>{};
-  if(congregationOutline){
+  let boundaryOnly=false, boundaryButton=null;
+  if(!progressView&&congregationOutline){
     const control=L.control({position:'topleft'});
     control.onAdd=function(){
       const group=document.createElement('div');
@@ -725,7 +732,6 @@ function buildOverview(){
       onlyButton.textContent='S-54のみ';includedButton.textContent='S-12を含む';
       onlyButton.setAttribute('aria-pressed','false');includedButton.setAttribute('aria-pressed','true');
       function setBoundaryOnly(only){
-        if(only&&progressMap)progressMap.reset();
         if(boundaryOnly!==only){
           boundaryOnly=only;
           if(boundaryOnly)map.removeLayer(territoryLayer);else territoryLayer.addTo(map);
@@ -735,7 +741,6 @@ function buildOverview(){
         includedButton.setAttribute('aria-pressed',String(!boundaryOnly));
         boundaryButton=boundaryOnly?onlyButton:includedButton;
       }
-      showTerritories=()=>setBoundaryOnly(false);
       onlyButton.addEventListener('click',function(){setBoundaryOnly(true);});
       includedButton.addEventListener('click',function(){setBoundaryOnly(false);});
       group.append(onlyButton,includedButton);
@@ -745,7 +750,7 @@ function buildOverview(){
     control.addTo(map);
   }
 
-  progressMap=CongregationProgress.mountMap(map,polygons,{labels:progressLabels,showTerritories:()=>showTerritories(),isBoundaryOnly:()=>boundaryOnly});
+  const progressMap=progressView?CongregationProgress.mountMap(map,polygons,{labels:progressLabels}):null;
 
   // 公開区域の検索と一覧はホームのS-12入口からのみ表示する。
   // 地図上の区域選択は従来どおり。個人の貸出記録は非公開の台帳で管理する。
@@ -753,6 +758,10 @@ function buildOverview(){
   const ovSearch=document.getElementById('ovSearch');
   const ovDialog=document.getElementById('ovSelect');
   const ovLocate=document.getElementById('ovLocate');
+  if(progressView){
+    for(const id of ['ovNormalNote','ovOpen','ovRequest','ovLocate'])document.getElementById(id).hidden=true;
+  }
+  let selectedProgress=null;
   function closeList(){
     if(ovSheet.style.display!=='flex')return;
     ovSheet.style.display='none';
@@ -765,8 +774,16 @@ function buildOverview(){
     if(!t)return;
     document.getElementById('ovSelectTitle').textContent='区域 '+Territory.number(num)+(Territory.temporary(num)?'（仮）':'')+'　'+(t.name||'');
     const progressStatus=document.getElementById('ovProgressStatus');
-    progressStatus.hidden=!progressMap?.active();
-    if(!progressStatus.hidden)progressStatus.textContent='今年度の進捗：'+progressMap.status(num);
+    progressStatus.hidden=!progressView;
+    if(progressView){
+      selectedProgress=num;
+      progressStatus.textContent='今年度の進捗：'+progressMap.status(num);
+      progressMap.ready.then(()=>{
+        if(ovDialog.open&&selectedProgress===num)progressStatus.textContent='今年度の進捗：'+progressMap.status(num);
+      });
+      ovDialog.showModal();
+      return;
+    }
     document.getElementById('ovOpen').href=Territory.url(num);
     ovLocate.hidden=!polygons.has(num);
     ovLocate.onclick=function(){
@@ -807,7 +824,7 @@ function buildOverview(){
     });
     if(!matches.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='該当する区域がありません。';body.appendChild(empty);}
   }
-  if(new URLSearchParams(location.search).get('list')==='1'){renderOv();ovSheet.style.display='flex';}
+  if(!progressView&&new URLSearchParams(location.search).get('list')==='1'){renderOv();ovSheet.style.display='flex';}
 }
 
 // ====== 各区域ビュー ======
@@ -1266,6 +1283,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 </script>
 </body>
 </html>
+
 
 
 
