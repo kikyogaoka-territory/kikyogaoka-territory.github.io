@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#7060aa">
 <title>桔梗が丘 電子区域地図</title>
 <link rel="stylesheet" href="offline.css?v=20261228-offline-scope">
+<link rel="stylesheet" href="progress.css?v=20270101-progress">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <style>
 :root{
@@ -476,7 +477,28 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <p id="homeServiceMessage" role="status"></p>
 <a id="homeActive" class="home-active" hidden></a>
 </section>
+<button id="homeProgress" class="progress-home" type="button" aria-haspopup="dialog">
+<span class="progress-home-heading"><strong>会衆の区域の状況</strong><span aria-hidden="true">›</span></span>
+<span class="progress-home-subtitle" id="homeProgressSubtitle">奉仕年度の進捗</span>
+<span class="progress-home-bottom"><strong id="homeProgressNumber">—</strong><small id="homeProgressDetail">集計を確認中…</small></span>
+<span class="progress-meter" id="homeProgressMeter" hidden><span id="homeProgressFill"></span></span>
+</button>
 </div>
+<dialog id="progressDialog" aria-labelledby="progressTitle">
+<div class="progress-dialog-header"><h2 id="progressTitle">会衆の区域の状況</h2><form method="dialog"><button aria-label="閉じる">×</button></form></div>
+<p id="progressYear" class="progress-note">奉仕年度の進捗</p>
+<section class="progress-panel" aria-label="区域の完了状況">
+<div class="progress-summary">
+<div id="progressDonut" class="progress-donut"><div class="progress-donut-center"><strong id="progressBigNumber">—</strong><span>完了</span></div></div>
+<div id="progressLegend" class="progress-legend"></div>
+</div>
+<p class="progress-coverage" id="progressCoverage">集計を確認中…</p>
+<p id="progressUpdated" class="progress-note progress-updated"></p>
+</section>
+<section class="progress-panel"><h3>奉仕年度の進捗推移</h3><div id="progressTrend"><p class="progress-empty">集計を確認中…</p></div></section>
+<section class="progress-panel"><h3>月ごとに完了した区域</h3><div id="progressMonthly"><p class="progress-empty">集計を確認中…</p></div></section>
+<a class="progress-map-link" href="?t=all&amp;progress=1">地図で進捗を見る（S-54）</a>
+</dialog>
 <div class="kikyo-links"><a id="congregationSite" class="congregation-site" href="https://sites.google.com/view/kikyogaoka/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">桔梗が丘会衆サイト <span aria-hidden="true">↗</span><span class="visually-hidden">（別タブで開きます）</span></a>
 </div>
 <footer class="home-policy" aria-label="アプリの利用について">
@@ -559,6 +581,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 </div>
 <dialog id="ovSelect" aria-labelledby="ovSelectTitle">
 <h2 id="ovSelectTitle"></h2>
+<p id="ovProgressStatus" hidden></p>
 <p>地図を開いて区域を確認できます。使用申請と割り当て状況の確認は準備中です。</p>
 <div class="ov-select-actions">
 <a id="ovOpen" href="#">地図を開く</a>
@@ -611,6 +634,7 @@ border-radius:6px;padding:8px;font-size:13px;font-weight:600;}
 <script src="app-core.js?v=20261108-private-backup"></script>
 <script src="records.js?v=20261029-record-scope1"></script>
 <script src="personal.js?v=20261228-records-editor"></script>
+<script src="progress.js?v=20270101-progress"></script>
 <script>
 const REQUEST_LEDGER='https://kikyogaoka-companions.balmy-titan-5521.chatgpt.site/report';
 const TERR_REF = (new URLSearchParams(location.search).get('t')||'home');
@@ -632,6 +656,7 @@ const VISIT_SYMBOLS = {met:'✓',revisit:'↻',posted:'✉',away:'−',unmarked:
 // ====== 全体図（?t=all）／各区域画面の振り分け ======
 if(ISHOME){
   Personal.mount();
+  CongregationProgress.mountHome();
   document.title='ホーム | 桔梗が丘 電子区域地図';
   const status=document.getElementById('personalCloudStatus');
   if(status)document.getElementById('homeBackupStatusHost').appendChild(status);
@@ -687,7 +712,7 @@ function buildOverview(){
   setTimeout(function(){ map.invalidateSize(); }, 300);
 
   // S-54は地図のみ。会衆全体の境界線と各区域の表示を切り替える。
-  let boundaryOnly=false, boundaryButton=null;
+  let boundaryOnly=false, boundaryButton=null, progressMap=null, showTerritories=()=>{};
   if(congregationOutline){
     const control=L.control({position:'topleft'});
     control.onAdd=function(){
@@ -699,6 +724,7 @@ function buildOverview(){
       onlyButton.textContent='S-54のみ';includedButton.textContent='S-12を含む';
       onlyButton.setAttribute('aria-pressed','false');includedButton.setAttribute('aria-pressed','true');
       function setBoundaryOnly(only){
+        if(only&&progressMap)progressMap.reset();
         if(boundaryOnly!==only){
           boundaryOnly=only;
           if(boundaryOnly)map.removeLayer(territoryLayer);else territoryLayer.addTo(map);
@@ -708,6 +734,7 @@ function buildOverview(){
         includedButton.setAttribute('aria-pressed',String(!boundaryOnly));
         boundaryButton=boundaryOnly?onlyButton:includedButton;
       }
+      showTerritories=()=>setBoundaryOnly(false);
       onlyButton.addEventListener('click',function(){setBoundaryOnly(true);});
       includedButton.addEventListener('click',function(){setBoundaryOnly(false);});
       group.append(onlyButton,includedButton);
@@ -717,8 +744,10 @@ function buildOverview(){
     control.addTo(map);
   }
 
+  progressMap=CongregationProgress.mountMap(map,polygons,{showTerritories:()=>showTerritories(),isBoundaryOnly:()=>boundaryOnly});
+
   // 公開区域の検索と一覧はホームのS-12入口からのみ表示する。
-  // 地図上の区域選択は従来どおり。貸出・進捗は非公開の台帳で管理する。
+  // 地図上の区域選択は従来どおり。個人の貸出記録は非公開の台帳で管理する。
   const ovSheet=document.getElementById('ovSheet');
   const ovSearch=document.getElementById('ovSearch');
   const ovDialog=document.getElementById('ovSelect');
@@ -734,6 +763,9 @@ function buildOverview(){
     const t=T[num];
     if(!t)return;
     document.getElementById('ovSelectTitle').textContent='区域 '+Territory.number(num)+(Territory.temporary(num)?'（仮）':'')+'　'+(t.name||'');
+    const progressStatus=document.getElementById('ovProgressStatus');
+    progressStatus.hidden=!progressMap?.active();
+    if(!progressStatus.hidden)progressStatus.textContent='今年度の進捗：'+progressMap.status(num);
     document.getElementById('ovOpen').href=Territory.url(num);
     ovLocate.hidden=!polygons.has(num);
     ovLocate.onclick=function(){
@@ -1233,6 +1265,7 @@ if(!ISHOME && !ISALL && window.TERRITORIES[TPARAM])Records.openLinked();
 </script>
 </body>
 </html>
+
 
 
 
