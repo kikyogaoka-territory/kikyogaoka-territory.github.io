@@ -124,46 +124,37 @@ window.CongregationProgress = (() => {
   }
   function mountHome(){
     const dialog=byId('progressDialog');
-    byId('homeProgress').addEventListener('click',()=>{dialog.showModal();dialog.scrollTop=0;});
+    const open=()=>{if(!dialog.open)dialog.showModal();dialog.scrollTop=0;};
+    byId('homeProgress').addEventListener('click',open);
+    if(new URLSearchParams(location.search).get('view')==='progress')open();
     load().then(renderHome);
   }
-  function mountMap(map,polygons,{labels=new Map(),showTerritories,isBoundaryOnly}){
-    let active=false, model=null;
+  function mountMap(map,polygons,{labels=new Map()}={}){
+    // Dedicated read-only progress map: never mount this control on S-54.
+    let model=null;
     const control=L.control({position:'topleft'});
-    const normal={color:'#d9333f',weight:2.5,fillColor:'#d9333f',fillOpacity:.28,dashArray:null};
-    const group=node('div','progress-map-control'),button=node('button','progress-map-toggle','奉仕の進捗');
-    button.type='button';button.setAttribute('aria-pressed','false');
-    const legend=node('div','progress-map-legend');legend.hidden=true;
+    const group=node('div','progress-map-control');
+    const legend=node('div','progress-map-legend');
     const msg=node('p','progress-note','集計を確認中…'),entries=node('div','progress-map-entries');
-    legend.append(msg,entries);group.append(button,legend);
+    const graphs=node('a','progress-map-graphs','進捗グラフを見る');graphs.href='?t=home&view=progress';
+    legend.append(msg,entries);group.append(legend,graphs);
     function update(){
-      button.setAttribute('aria-pressed',String(active));legend.hidden=!active;
       for(const [id,polygon] of polygons){
         const marker=labels.get(id)?.getElement();
         const badge=marker?.querySelector('.terr-label');
-        if(!active){
-          polygon.setStyle(normal);
-          if(badge)badge.style.removeProperty('background');
-          if(marker)marker.removeAttribute('aria-label');
-          continue;
-        }
-        const s=find(model?.rows.get(id));polygon.setStyle({color:s.color,fillColor:s.fill,fillOpacity:.65,weight:2.5,dashArray:s.id==='unknown'?'5 5':null});
+        const s=find(model?.rows.get(id));
+        polygon.setStyle({color:s.color,fillColor:s.fill,fillOpacity:.65,weight:2.5,dashArray:s.id==='unknown'?'5 5':null});
         if(badge){badge.style.background=s.color;marker.setAttribute('aria-label',badge.textContent+'：'+s.label);}
       }
-      if(active&&model){
-        msg.textContent=model.available?model.year+'奉仕年度・'+model.asOf.replace(/-/g,'/')+' 集計':model.reason+'（灰色は未確認）';
-        statusLegend(entries,model,false);
-      }
+      msg.textContent=model?.available?model.year+'奉仕年度・'+model.asOf.replace(/-/g,'/')+' 集計':(model?.reason||'集計を確認中…')+'（灰色は未確認）';
+      statusLegend(entries,model,false);
     }
-    button.addEventListener('click',()=>{
-      active=!active;
-      if(active&&isBoundaryOnly())showTerritories();
-      if(active&&!model)load().then(data=>{model=data;update();});
-      update();
-    });
-    control.onAdd=()=>{L.DomEvent.disableClickPropagation(group);L.DomEvent.disableScrollPropagation(group);return group;};control.addTo(map);
-    if(new URLSearchParams(location.search).get('progress')==='1')button.click();
-    return {reset(){if(active){active=false;update();}},active:()=>active,status:id=>find(model?.rows.get(id)).label};
+    control.onAdd=()=>{L.DomEvent.disableClickPropagation(group);L.DomEvent.disableScrollPropagation(group);return group;};
+    control.addTo(map);
+    update();
+    const ready=load().then(data=>{model=data;update();});
+    return {ready,status:id=>model?find(model.rows.get(id)).label:'集計を確認中…'};
   }
   return {summarize,mountHome,mountMap};
 })();
+
