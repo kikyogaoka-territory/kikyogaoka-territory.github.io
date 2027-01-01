@@ -1,8 +1,8 @@
 /* Cache only app files, explicitly saved map tiles, and public map metadata. */
 importScripts('./offline-core.js');
-const VERSION='territory-shell-20261228-offline-scope',META='territory-offline-meta-v1',PREFIX='territory-map-v1-';
+const VERSION='territory-shell-20270101-progress',META='territory-offline-meta-v1',PREFIX='territory-map-v1-';
 const ROOT=new URL('./',self.location.href).href;
-const FILES=['./','app-icon.svg','app-icon-180.png','index.html','improvements.css','territories.js','app-core.js','backup-crypto.js','personal-cloud.js','recovery-qr.js','records.js','personal.js','schedule.js','service-plan.js','service-plan-2027.js','qr-reader.js','qr-decoder.js','public-visits.js','inline-share.js','offline.js','offline-core.js','offline.css','vendor/leaflet/leaflet.js','vendor/leaflet/leaflet.css','vendor/leaflet/images/layers.png','vendor/leaflet/images/layers-2x.png','vendor/leaflet/images/marker-icon.png','vendor/leaflet/images/marker-icon-2x.png','vendor/leaflet/images/marker-shadow.png'];
+const FILES=['./','app-icon.svg','app-icon-180.png','index.html','improvements.css','territories.js','app-core.js','backup-crypto.js','personal-cloud.js','recovery-qr.js','records.js','personal.js','schedule.js','service-plan.js','service-plan-2027.js','qr-reader.js','qr-decoder.js','public-visits.js','inline-share.js','offline.js','offline-core.js','offline.css','progress.css','progress.js','vendor/leaflet/leaflet.js','vendor/leaflet/leaflet.css','vendor/leaflet/images/layers.png','vendor/leaflet/images/layers-2x.png','vendor/leaflet/images/marker-icon.png','vendor/leaflet/images/marker-icon-2x.png','vendor/leaflet/images/marker-shadow.png'];
 const ASSETS=new Set(FILES.map(p=>new URL(p,ROOT).pathname));
 const metaURL=id=>ROOT+'__offline/'+id;
 async function metadata(verify=false){const cache=await caches.open(META),keys=await cache.keys(),rows=[];for(const k of keys){try{const r=await (await cache.match(k)).json();if(!/^T\d{4,}$/.test(r.id)||!r.cache?.startsWith(PREFIX)||!Number.isInteger(r.count))continue;if(verify){if(!(await caches.keys()).includes(r.cache)||(await (await caches.open(r.cache)).keys()).length!==r.count)continue;}rows.push(r);}catch{}}return rows;}
@@ -46,5 +46,6 @@ self.addEventListener('fetch',event=>{
  }
  if(ASSETS.has(u.pathname))event.respondWith((async()=>{const c=await caches.open(VERSION),key=u.origin+u.pathname;try{const r=await timedFetch(req);if(r.ok){await c.put(key,r.clone());return r;}}catch{}return await c.match(key)||Response.error();})());
 });
+
 
 

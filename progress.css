@@ -1,0 +1,47 @@
+/* Public aggregate progress; visually distinct from personal records. */
+.progress-home{width:100%;display:grid;gap:10px;padding:16px 18px;border:1px solid #d5e2d9;border-radius:17px;background:#f4f9f6;color:#294d3d;text-align:left;font:inherit;cursor:pointer;box-sizing:border-box}
+.progress-home:focus-visible,.progress-map-toggle:focus-visible,.progress-map-link:focus-visible{outline:3px solid #7060aa;outline-offset:2px}
+.progress-home-heading,.progress-home-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.progress-home-heading strong{font-size:19px;line-height:1.4}
+.progress-home-heading span:last-child{font-size:25px}
+.progress-home-subtitle{color:#50665a;font-size:14px}
+.progress-home-bottom strong{font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}
+.progress-home-bottom small{font-size:14px;color:#50665a;text-align:right}
+.progress-meter{height:10px;border-radius:10px;background:#dce6df;overflow:hidden}
+.progress-meter>span{display:block;height:100%;background:#397357;border-radius:10px}
+#progressDialog{width:calc(100% - 24px);max-width:610px;max-height:92dvh;border:0;border-radius:20px;padding:20px;box-sizing:border-box;color:#363044;background:#faf9fc;overflow:auto;box-shadow:0 8px 36px #0005}
+#progressDialog::backdrop{background:#0007}
+.progress-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.progress-dialog-header h2{font-size:22px;margin:0;color:#514482;line-height:1.45}
+.progress-dialog-header button{min-width:44px;min-height:44px;border:0;background:transparent;font:inherit;font-size:26px;color:#514482;cursor:pointer}
+.progress-panel{border:1px solid #e1dce8;border-radius:16px;background:white;margin:12px 0;padding:16px;min-width:0}
+.progress-panel h3{margin:0 0 14px;font-size:18px;color:#514482}
+.progress-summary{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.progress-donut{width:134px;height:134px;border-radius:50%;display:grid;place-items:center;background:#e0e2e5;flex:none}
+.progress-donut-center{width:102px;height:102px;border-radius:50%;background:#fff;display:grid;align-content:center;justify-items:center;line-height:1.3;color:#294d3d}
+.progress-donut-center strong{font-size:26px;font-variant-numeric:tabular-nums}
+.progress-donut-center span{font-size:13px}
+.progress-legend{flex:1;min-width:130px;max-width:280px}
+.progress-legend-row{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.5;margin:6px 0}
+.progress-dot{width:12px;height:12px;border:1px solid;border-radius:3px;flex:none}
+.progress-count{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.progress-coverage{text-align:center;font-weight:600;margin:16px 0 4px}
+.progress-note,.progress-axis-caption{font-size:13px;color:#62596e;line-height:1.5;margin:6px 0}
+.progress-updated{text-align:center}
+.progress-empty{margin:0;background:#f4f2f7;padding:18px 12px;border-radius:10px;text-align:center;color:#62596e;font-size:15px}
+#progressTrend svg{width:100%;max-height:230px;display:block}
+.progress-axis-caption{text-align:center}
+.progress-months{display:grid;gap:8px}
+.progress-month-row{display:grid;grid-template-columns:40px minmax(0,1fr) 72px;gap:7px;align-items:center;font-size:14px}
+.progress-month-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.progress-month-track{display:block;height:12px;background:#edf0ed;border-radius:3px;overflow:hidden}
+.progress-month-fill{display:block;height:100%;background:#62977d;border-radius:3px}
+.progress-map-link{display:block;min-height:44px;padding:12px 14px;background:#514482;color:#fff;border-radius:10px;text-align:center;text-decoration:none;font-size:16px;font-weight:600}
+.progress-map-control{background:#fff;border:1px solid #514482;border-radius:12px;box-shadow:0 2px 7px #0003;overflow:hidden;max-width:210px}
+.progress-map-toggle{min-height:44px;padding:9px 12px;border:0;background:#fff;color:#514482;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:block;width:100%;text-align:left}
+.progress-map-toggle[aria-pressed="true"]{background:#514482;color:#fff}
+.progress-map-legend{padding:7px 10px}
+.progress-map-entries{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.progress-map-entries .progress-legend-row{font-size:13px;margin:3px 0;white-space:nowrap}
+.progress-map-legend[hidden],.progress-meter[hidden]{display:none!important}
+@media(max-width:370px){#progressDialog{padding:12px}.progress-panel{padding:12px}.progress-summary{gap:12px}.progress-donut{width:112px;height:112px}.progress-donut-center{width:86px;height:86px}.progress-donut-center strong{font-size:22px}.progress-legend-row{font-size:14px}}
